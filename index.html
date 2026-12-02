@@ -266,9 +266,11 @@
   .tv-dem { flex: 1; font-size: 12px; color: #475569; }
   .tv-them { padding: 8px 18px; font-size: 12.5px; font-weight: 700; border: none; border-radius: 9px; background: #16a34a; color: #fff; cursor: pointer; font-family: inherit; }
   .tv-them:disabled { background: #94a3b8; cursor: default; }
-  .cat-hop { width: min(1000px, 96vw); height: auto; max-height: 96vh; }
-  .cat-vung { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 10px; background: #e2e8f0; }
-  .cat-cv { display: block; cursor: crosshair; touch-action: none; box-shadow: 0 2px 10px rgba(0,0,0,0.2); background: #fff; }
+  .cat-hop { width: min(1400px, 98vw); height: 96vh; max-height: 96vh; }
+  .cat-vung { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 10px; background: #e2e8f0; }
+  .cat-cv { display: block; margin: auto; flex-shrink: 0; cursor: crosshair; touch-action: none; box-shadow: 0 2px 10px rgba(0,0,0,0.2); background: #fff; }
+  .cat-zoom { display: inline-flex; align-items: center; gap: 4px; }
+  .cat-zoom b { min-width: 46px; text-align: center; font-size: 12px; color: #475569; }
   .tv-gat { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; font-weight: 600; color: #334155; user-select: none; }
   .tv-gat input { position: absolute; opacity: 0; width: 0; height: 0; }
   .tv-gat-nen { width: 36px; height: 20px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .15s; flex-shrink: 0; }
@@ -3021,7 +3023,7 @@ function moCatAnh(di, si, ti, idx) {
   const hop = el('div', { class: 'tv-hop cat-hop' });
   hop.innerHTML = '<div class="tv-dau"><b>✂ Cắt ảnh SGK</b><span>Kéo chuột (hoặc ngón tay) trên ảnh để khoanh vùng cần lấy</span><button type="button" class="tv-x" title="Đóng">✕</button></div>' +
     '<div class="cat-vung"><canvas class="cat-cv"></canvas></div>' +
-    '<div class="tv-chan"><button type="button" class="nut-kinh cat-xoay" data-h="-1" title="Xoay trái">↺ Xoay trái</button><button type="button" class="nut-kinh cat-xoay" data-h="1" title="Xoay phải">↻ Xoay phải</button><button type="button" class="nut-kinh cat-ca">Chọn cả ảnh</button>' +
+    '<div class="tv-chan"><button type="button" class="nut-kinh cat-xoay" data-h="-1" title="Xoay trái">↺ Xoay trái</button><button type="button" class="nut-kinh cat-xoay" data-h="1" title="Xoay phải">↻ Xoay phải</button><button type="button" class="nut-kinh cat-ca">Chọn cả ảnh</button><span class="cat-zoom"><button type="button" class="nut-kinh cat-z" data-z="-1" title="Thu nhỏ">－</button><b class="cat-zso">Vừa</b><button type="button" class="nut-kinh cat-z" data-z="1" title="Phóng to để đọc rõ chữ, khoanh vùng chính xác (hoặc giữ Ctrl + lăn chuột)">＋</button><button type="button" class="nut-kinh cat-z" data-z="0" title="Vừa khung">⤢</button></span>' +
     '<span class="tv-dem cat-co"></span><button type="button" class="nut-kinh cat-thay">Thay ảnh này</button><button type="button" class="tv-them cat-moi">Lưu thành ảnh mới</button></div>';
   nen.appendChild(hop); document.body.appendChild(nen);
   const im = new Image();
@@ -3033,6 +3035,20 @@ function moCatAnh(di, si, ti, idx) {
   nen.addEventListener('mousedown', e => { if (e.target === nen) dong(); });
   hop.querySelectorAll('.cat-xoay').forEach(n => n.onclick = () => { _catAnh.xoay = (_catAnh.xoay + (+n.dataset.h) + 4) % 4; _catAnh.vung = null; _catVe(); });
   hop.querySelector('.cat-ca').onclick = () => { const [w, h] = _catKichThuoc(); _catAnh.vung = { x: 0, y: 0, w, h }; _catVe(); };
+  // Phóng to / thu nhỏ khung xem (GV 02/12/2026: xem nét, đọc được chữ để khoanh vùng chính xác)
+  const doiZoom = (h, tamX, tamY) => {
+    const A = _catAnh; if (!A) return;
+    const vung = hop.querySelector('.cat-vung'), cu = A.zoom || 1;
+    const moi = h === 0 ? 1 : Math.max(1, Math.min(6, +(cu * (h > 0 ? 1.4 : 1 / 1.4)).toFixed(3)));
+    if (moi === cu) return;
+    const r = vung.getBoundingClientRect();
+    const px = tamX != null ? tamX - r.left : vung.clientWidth / 2, py = tamY != null ? tamY - r.top : vung.clientHeight / 2;
+    const fx = (vung.scrollLeft + px) / cu, fy = (vung.scrollTop + py) / cu;
+    A.zoom = moi; _catVe();
+    vung.scrollLeft = fx * moi - px; vung.scrollTop = fy * moi - py;
+  };
+  hop.querySelectorAll('.cat-z').forEach(n => n.onclick = () => doiZoom(+n.dataset.z));
+  hop.querySelector('.cat-vung').addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); doiZoom(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY); }, { passive: false });
   hop.querySelector('.cat-thay').onclick = () => { if (_catLuu(false)) dong(); };
   hop.querySelector('.cat-moi').onclick = () => { if (_catLuu(true)) dong(); };
   const cv = hop.querySelector('.cat-cv');
@@ -3047,20 +3063,29 @@ function _catVe() {
   const A = _catAnh; if (!A || !A.im.naturalWidth) return;
   const cv = A.hop.querySelector('.cat-cv'), vung = A.hop.querySelector('.cat-vung');
   const [W, Hh] = _catKichThuoc();
-  const tl = Math.min((vung.clientWidth - 8) / W, (Math.max(240, window.innerHeight * 0.68)) / Hh, 1);
+  // Vừa khung (không phóng quá cỡ thật), nhân mức phóng to GV chọn
+  const vua = Math.min((vung.clientWidth - 24) / W, (Math.max(240, vung.clientHeight - 24)) / Hh, 1);
+  const tl = vua * (A.zoom || 1);
   A.tl = tl;
-  cv.width = Math.round(W * tl); cv.height = Math.round(Hh * tl);
+  const zso = A.hop.querySelector('.cat-zso'); if (zso) zso.textContent = (A.zoom || 1) === 1 ? 'Vừa' : Math.round(tl * 100) + '%';
+  // Vẽ theo đúng mật độ điểm ảnh của màn hình (màn hình nét / phóng to Windows 125–200%) → ảnh trong khung cắt nét như khi xem ảnh
+  const dpr = window.devicePixelRatio || 1;
+  const wCss = Math.round(W * tl), hCss = Math.round(Hh * tl);
+  cv.style.width = wCss + 'px'; cv.style.height = hCss + 'px';
+  cv.width = Math.round(wCss * dpr); cv.height = Math.round(hCss * dpr);
   const cx = cv.getContext('2d');
-  cx.save(); cx.translate(cv.width / 2, cv.height / 2); cx.rotate(A.xoay * Math.PI / 2);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  cx.save(); cx.translate(wCss / 2, hCss / 2); cx.rotate(A.xoay * Math.PI / 2);
   const w0 = A.im.naturalWidth * tl, h0 = A.im.naturalHeight * tl;
   cx.drawImage(A.im, -w0 / 2, -h0 / 2, w0, h0); cx.restore();
   const v = A.vung;
   if (v && v.w > 2 && v.h > 2) {
     cx.fillStyle = 'rgba(15,23,42,0.45)';
-    cx.beginPath(); cx.rect(0, 0, cv.width, cv.height); cx.rect(v.x * tl, v.y * tl, v.w * tl, v.h * tl); cx.fill('evenodd');
+    cx.beginPath(); cx.rect(0, 0, wCss, hCss); cx.rect(v.x * tl, v.y * tl, v.w * tl, v.h * tl); cx.fill('evenodd');
     cx.strokeStyle = '#f97316'; cx.lineWidth = 2; cx.setLineDash([6, 4]); cx.strokeRect(v.x * tl, v.y * tl, v.w * tl, v.h * tl); cx.setLineDash([]);
     cx.fillStyle = '#f97316';
-    [[v.x, v.y], [v.x + v.w, v.y], [v.x, v.y + v.h], [v.x + v.w, v.y + v.h]].forEach(([x, y]) => cx.fillRect(x * tl - 5, y * tl - 5, 10, 10));
+    [[v.x, v.y], [v.x + v.w, v.y], [v.x, v.y + v.h], [v.x + v.w, v.y + v.h]].forEach(([x, y]) => cx.fillRect(x * tl - 6, y * tl - 6, 12, 12));
   }
   A.hop.querySelector('.cat-co').textContent = v && v.w > 2 ? Math.round(v.w) + ' × ' + Math.round(v.h) + ' px' : 'Chưa khoanh vùng';
 }
@@ -3071,7 +3096,7 @@ function _catDiem(e) {
 function _catBatDau(e) {
   const A = _catAnh; if (!A) return;
   e.preventDefault(); e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
-  const p = _catDiem(e), v = A.vung, g = 12 / A.tl;
+  const p = _catDiem(e), v = A.vung, g = 16 / A.tl;
   if (v && v.w > 2) {
     const goc = [[v.x, v.y], [v.x + v.w, v.y], [v.x, v.y + v.h], [v.x + v.w, v.y + v.h]].findIndex(([x, y]) => Math.abs(p.x - x) < g && Math.abs(p.y - y) < g);
     if (goc >= 0) { const [ox, oy] = [[v.x + v.w, v.y + v.h], [v.x, v.y + v.h], [v.x + v.w, v.y], [v.x, v.y]][goc]; A.keo = { kieu: 've', x0: ox, y0: oy }; return; }
