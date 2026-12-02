@@ -278,6 +278,26 @@
   .tv-gat input:checked + .tv-gat-nen { background: #16a34a; }
   .tv-gat input:checked + .tv-gat-nen span { left: 18px; }
   .tv-gat input:focus-visible + .tv-gat-nen { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+  /* ── MÀN HÌNH HẸP (điện thoại, iPad dọc) — GV 02/12/2026: 2 tab "Nhập liệu" / "Xem giáo án", mỗi tab dùng trọn màn hình.
+     Màn hình rộng (máy tính) KHÔNG đổi gì: thanh tab bị ẩn, 2 khung vẫn nằm cạnh nhau như cũ. ── */
+  #thanhTabMobile { display: none; }
+  @media (max-width: 900px) {
+    body { height: 100vh; height: 100dvh; }
+    .app-header { height: 48px; margin-bottom: 4px; }
+    .app-header .logo { font-size: 20px; }
+    #thanhTabMobile { display: flex; gap: 6px; align-items: center; padding: 0 8px 6px; flex-shrink: 0; }
+    #thanhTabMobile .tab-mb { flex: 1; padding: 9px 6px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font: inherit; font-size: 13.5px; font-weight: 700; color: #475569; cursor: pointer; }
+    #thanhTabMobile .tab-mb.on { background: #1a5c3a; border-color: #1a5c3a; color: #fff; }
+    #thanhTabMobile #nutXuatMobile { flex: 0 0 auto; padding: 9px 12px; font-size: 13px; display: none; }
+    body.tab-xem #thanhTabMobile #nutXuatMobile { display: inline-flex; }
+    .app-body { padding: 0 6px 6px; }
+    .panel-splitter { display: none !important; }
+    .panel-left { width: 100% !important; min-width: 0 !important; flex: 1 1 auto; }
+    .panel-right { padding: 10px 6px; }
+    body.tab-xem .panel-left { display: none !important; }
+    body:not(.tab-xem) .panel-right { display: none !important; }
+  }
   .tv-chup { position: fixed; inset: 0; z-index: 2147483647; background: #fff; overflow: hidden; cursor: none; }
   .tv-chup img { position: absolute; left: 0; top: 0; max-width: none; max-height: none; }
   .tv-nguon-chon { padding: 5px 26px 5px 8px; font-size: 11.5px; min-width: 0 !important; flex: 0 0 auto !important; }
@@ -1585,6 +1605,12 @@ async function doActivate() {
 
   </div>
 </header>
+
+<div id="thanhTabMobile">
+  <button type="button" class="tab-mb on" data-tab="nhap">📝 Nhập liệu</button>
+  <button type="button" class="tab-mb" data-tab="xem">📄 Xem giáo án</button>
+  <button type="button" class="btn btn-export" id="nutXuatMobile" disabled>💾 Word</button>
+</div>
 
 <div class="app-body">
 
@@ -13931,6 +13957,72 @@ if (dayList.length === 0) {
 } else {
   renderWeek();
 }
+
+
+// ── MÀN HÌNH HẸP: 2 tab Nhập liệu / Xem giáo án (GV 02/12/2026) — chỉ đổi cách hiển thị, KHÔNG đụng phần soạn ──
+(function khoiTaoTabMobile() {
+  try {
+    const mq = window.matchMedia('(max-width: 900px)');
+    const thanh = document.getElementById('thanhTabMobile');
+    if (!thanh) return;
+    const datTab = (t) => {
+      document.body.classList.toggle('tab-xem', t === 'xem');
+      thanh.querySelectorAll('.tab-mb').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+      vuaKhungXem();
+    };
+    window.chuyenTabMobile = datTab;
+    thanh.querySelectorAll('.tab-mb').forEach(b => b.addEventListener('click', () => datTab(b.dataset.tab)));
+    // Trang giáo án khổ A4 rộng hơn màn hình điện thoại → thu nhỏ cho vừa bề ngang (vẫn chụm 2 ngón để phóng to xem kỹ)
+    function vuaKhungXem() {
+      const phai = document.querySelector('.panel-right');
+      document.querySelectorAll('.panel-right .preview-page, .panel-right .preview-toolbar').forEach(el => {
+        if (!mq.matches || !phai || !phai.clientWidth) { el.style.zoom = ''; return; }
+        el.style.zoom = '';
+        const rong = el.getBoundingClientRect().width;
+        const tl = rong ? Math.min(1, (phai.clientWidth - 12) / rong) : 1;
+        el.style.zoom = tl < 1 ? tl.toFixed(3) : '';
+      });
+    }
+    window.addEventListener('resize', vuaKhungXem);
+    if (mq.addEventListener) mq.addEventListener('change', () => { if (!mq.matches) document.body.classList.remove('tab-xem'); vuaKhungXem(); });
+    // Bắt đầu soạn → tự chuyển sang tab Xem giáo án để theo dõi
+    const btnG = document.getElementById('btnGenerate');
+    if (btnG) btnG.addEventListener('click', () => { if (mq.matches) setTimeout(() => datTab('xem'), 50); });
+    // Nút Word trên thanh tab: bật/tắt theo nút Xuất Word chính
+    const w = document.getElementById('btnExport'), wm = document.getElementById('nutXuatMobile');
+    if (w && wm) {
+      wm.disabled = w.disabled;
+      new MutationObserver(() => { wm.disabled = w.disabled; }).observe(w, { attributes: true, attributeFilter: ['disabled'] });
+      wm.addEventListener('click', () => { if (!w.disabled) w.click(); });
+    }
+    // Soạn lại 1 tiết → chuyển sang tab Xem
+    if (typeof soanLaiMotTiet === 'function') {
+      const goc = soanLaiMotTiet;
+      soanLaiMotTiet = function (...a) { if (mq.matches) setTimeout(() => datTab('xem'), 50); return goc.apply(this, a); };
+    }
+    // Nội dung khung xem thay đổi (soạn xong, soạn lại…) → thu lại cho vừa màn hình
+    const prev = document.getElementById('documentPreview');
+    if (prev) new MutationObserver(() => { if (mq.matches) requestAnimationFrame(vuaKhungXem); }).observe(prev, { childList: true });
+  } catch (e) { console.warn('[Tab mobile]', e); }
+})();
+
+// ── AN TOÀN: lỗi bất ngờ giữa lúc soạn → báo rõ lỗi và mở lại nút "Bắt đầu soạn" (trước đây nút có thể bị kẹt tối) ──
+(function boc() {
+  if (typeof generateAll !== 'function') return;
+  const goc = generateAll;
+  generateAll = async function (...a) {
+    try { return await goc.apply(this, a); }
+    catch (e) {
+      try { showToast('❌ Lỗi khi soạn: ' + ((e && e.message) || e) + ' — hãy thử lại.', 'error'); } catch (er) {}
+      const g = document.getElementById('btnGenerate'), x = document.getElementById('btnExport');
+      if (g) g.disabled = false;
+      if (x) x.disabled = !lastGeneratedHTML;
+      const prev = document.getElementById('documentPreview');
+      if (prev && prev.querySelector('.loading-overlay.active') && lastGeneratedHTML) prev.innerHTML = lastGeneratedHTML;
+      if (a && a[0] && a[0].chiTiet) throw e;   // soạn lại 1 tiết: để phần gọi tự xử lý như cũ
+    }
+  };
+})();
 
 // ── THANH KÉO chỉnh độ rộng khung nhập liệu (trái) ↔ khung xem trước (phải) ──
 // Chỉ đổi độ rộng hiển thị, không đụng dữ liệu hay giáo án. Nhớ độ rộng đã chọn
