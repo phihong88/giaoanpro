@@ -4891,9 +4891,47 @@ QUY TẮC ĐẶT VỊ TRÍ (BẮT BUỘC — ĐỌC KỸ):
   const stemViTriMoTa = stemCoViTri ? 'vị trí "' + Array.from(new Set(stemViTri.map(x => x.replace(/\s+/g, ' ').trim()))).join(' — ') + '"' : '';
   const stemGhiVanDung = /Vận dụng/i.test(stemViTri.join(' '));
 
+  // ── Tích hợp "Mizuiku – Em yêu nước sạch" (Quyết định 4670/QĐ-BGDĐT; GV quy định 02/12/2026): ô tích hợp có chữ
+  // "Mizuiku" / "Em yêu nước sạch" → bám sát nội dung tích hợp của ĐÚNG lớp đang soạn (bảng phân theo lớp GV gửi).
+  const laMizuiku = !!(customNote && /mizuiku|em\s+yêu\s+nước\s+sạch/i.test(customNote));
+  const mizuikuNote = (() => {
+    if (!laMizuiku) return '';
+    const lopMZ = Math.min(5, Math.max(1, parseInt(String(d.lop || '').match(/\d+/)?.[0] || '1', 10)));
+    const ND = {
+      1: ['Nhận biết và hình thành thói quen ban đầu', 'Tự nhiên và Xã hội, Đạo đức, Hoạt động trải nghiệm', [
+        'Nhận biết được nước cần thiết cho con người, cây cối và con vật hằng ngày.',
+        'Hình thành thói quen cá nhân: uống nước đun sôi để nguội/nước sạch; rửa tay bằng xà phòng và nước sạch; biết khoá vòi nước ngay sau khi dùng.',
+        'Giữ gìn vệ sinh nhà ở, lớp học và đi vệ sinh đúng nơi quy định, biết xả nước sau khi đi vệ sinh.']],
+      2: ['Quan sát môi trường xung quanh và hành vi tiết kiệm', 'Tự nhiên và Xã hội, Đạo đức, Hoạt động trải nghiệm', [
+        'Nhận biết các nguồn nước xung quanh (ao, hồ, sông, suối, giếng, nước máy) và lợi ích của chúng.',
+        'Phân biệt hành vi đúng – sai: không vứt rác xuống nguồn nước, không nghịch nước gây lãng phí.',
+        'Thực hành tiết kiệm nước sinh hoạt tại gia đình và trường học (lấy vừa đủ nước uống, khoá vòi khi đang xoa xà phòng).']],
+      3: ['Mối liên hệ giữa nước, thiên nhiên và sức khoẻ', 'Tự nhiên và Xã hội, Đạo đức, Hoạt động trải nghiệm', [
+        'Hiểu được mối quan hệ giữa rừng/cây xanh với việc giữ nguồn nước sạch và chống lũ lụt, hạn hán.',
+        'Nhận diện các biểu hiện của nguồn nước bị ô nhiễm (màu sắc, mùi lạ, có rác thải) và tác hại đối với sức khoẻ con người (bệnh tiêu chảy, bệnh ngoài da, đau mắt…).',
+        'Biết nhắc nhở bạn bè và người thân cùng tiết kiệm nước, giữ gìn công trình vệ sinh chung ở trường và nơi công cộng.']],
+      4: ['Kiến thức khoa học về nước và nguyên nhân ô nhiễm', 'Khoa học, Đạo đức, Lịch sử và Địa lí, Hoạt động trải nghiệm', [
+        'Nắm vững tính chất của nước, sự chuyển thể của nước (rắn, lỏng, khí) và vòng tuần hoàn của nước trong tự nhiên.',
+        'Vai trò của nước trong đời sống, sản xuất nông nghiệp, công nghiệp.',
+        'Phân tích các nguyên nhân cụ thể làm nước bị ô nhiễm (nước thải sinh hoạt, rác thải nhựa, phân bón/thuốc trừ sâu, chất thải công nghiệp).',
+        'Thực hành các cách làm sạch nước đơn giản và đề xuất các biện pháp tiết kiệm, bảo vệ nguồn nước.']],
+      5: ['Giải pháp bảo vệ tài nguyên nước và tuyên truyền cộng đồng', 'Khoa học, Đạo đức, Lịch sử và Địa lí, Hoạt động trải nghiệm', [
+        'Hiểu về thực trạng khan hiếm nước ngọt trên thế giới và tại Việt Nam (biến đổi khí hậu, hạn hán, xâm nhập mặn).',
+        'Nắm được quy trình xử lí nước sạch cơ bản; thực hành thí nghiệm chế tạo bình lọc nước đơn giản và đánh giá chất lượng nước sau lọc.',
+        'Vận dụng kiến thức để giải quyết các vấn đề môi trường nước tại địa phương (tái sử dụng nước sinh hoạt, bảo vệ rừng đầu nguồn).',
+        'Đóng vai trò tuyên truyền viên nhí: thiết kế sản phẩm truyền thông (tranh vẽ, khẩu hiệu, tiểu phẩm) kêu gọi cộng đồng bảo vệ nguồn nước và giữ gìn vệ sinh môi trường.']],
+    }[lopMZ];
+    return `
+=== NỘI DUNG TÍCH HỢP "MIZUIKU – EM YÊU NƯỚC SẠCH" (Quyết định 4670/QĐ-BGDĐT) — LỚP ${lopMZ}: ${ND[0].toUpperCase()} ===
+- Môn tích hợp chính của lớp ${lopMZ}: ${ND[1]}.
+- Nội dung tích hợp của lớp ${lopMZ} (CHỈ chọn trong danh sách này, KHÔNG lấy nội dung của lớp khác):
+${ND[2].map(x => '  + ' + x).join('\n')}
+- CÁCH LÀM: đọc bài "${d.tenBai}" (môn ${d.mon}), chọn 1–2 ý trong danh sách trên GẦN NHẤT với nội dung bài (KHÔNG đưa hết mọi ý, KHÔNG gượng ép) và chuyển thành hoạt động tương tác GV↔HS thật (hỏi – đáp, quan sát tranh, liên hệ việc làm của HS ở nhà, ở trường, ở bản làng), mức độ vừa sức HS lớp ${lopMZ}${/^(Tự nhiên và Xã hội|TNXH|Khoa học|Đạo đức|Lịch sử và Địa lí|HĐTN)/.test(d.mon || '') || /trải nghiệm/i.test(d.mon || '') ? '' : ' (môn này không phải môn tích hợp chính → chỉ liên hệ ngắn gọn, nhẹ nhàng 1 ý)'}.
+${isSTEMTichHop ? '' : '- Mục I, dòng "4. Tích hợp/lồng ghép giáo dục": ghi ĐÚNG tên chủ đề GV nhập rồi nêu ngắn gọn yêu cầu cần đạt đã chọn (1 câu), VD "- ' + customNoteTopic + ': [yêu cầu đã chọn, viết ngắn gọn]".\n'}`;
+  })();
   if (customNote && nlsOn && !isSTEMTichHop) {
     tichHopDisplayLabel = customNote;
-    integrationBlock = `
+    integrationBlock = mizuikuNote + `
 === TÍCH HỢP GIÁO DỤC — GV ĐÃ SOẠN SẴN Ý CHÍNH, AI CHUYỂN THÀNH HOẠT ĐỘNG TƯƠNG TÁC ===
 GV đã tự soạn sẵn nội dung tích hợp/lồng ghép cho tiết này: "${customNote}"
 ${colonIdx > -1 ? `- Tên chủ đề (trước dấu hai chấm, dùng làm NHÃN IN ĐẬM): "${customNoteTopic}"\n- Ý chính cần truyền tải (sau dấu hai chấm): "${customNoteBody}"` : `- GV không ghi rõ tên chủ đề bằng dấu hai chấm — dùng toàn bộ câu làm nhãn NGẮN GỌN (rút gọn nếu quá dài) và tự khai triển thành hoạt động tương tác.`}
@@ -4914,7 +4952,7 @@ ${placementRule}
   let stemIntegrationBlock = '';
   if (isSTEMTichHop) {
     tichHopDisplayLabel = customNote;
-    stemIntegrationBlock = `
+    stemIntegrationBlock = mizuikuNote + `
 === TÍCH HỢP GIÁO DỤC STEM — GV ĐÃ GHI Ở Ô "TÍCH HỢP/LỒNG GHÉP GIÁO DỤC": "${customNote}" ===
 Đây là tiết học có lồng ghép hoạt động STEM (liên môn). GV có thể đính kèm thêm 1 ảnh "Kế hoạch giáo dục" riêng (khác ảnh SGK) — ảnh này thường ghi rõ các mục "Môn chủ đạo và môn tích hợp", "Yêu cầu cần đạt", "Mô tả bài học". Nếu có ảnh này, đây là CĂN CỨ CHÍNH XÁC NHẤT để xác định (a) các môn được tích hợp và (b) yêu cầu cần đạt cụ thể của từng môn đó trong tiết STEM này. ⚠️⚠️ Ảnh Kế hoạch giáo dục CHỈ dùng cho mục I "2. Yếu tố STEM tích hợp" và nội dung 3 bước STEM — KHÔNG dùng để quyết định cấu trúc hay nội dung các phần khác của tiết học; cấu trúc và các phần của tiết học lấy 100% từ ảnh SGK (soạn y như khi KHÔNG có STEM), hoạt động STEM chỉ là PHẦN THÊM vào 1 bài tập/hoạt động. ⚠️⚠️ PHÂN BIỆT ĐÚNG: ảnh "Kế hoạch giáo dục" là ảnh CHỈ có chữ dạng bảng/văn bản kế hoạch (có các dòng như "Môn chủ đạo", "Yêu cầu cần đạt", "Mô tả bài học"); còn MỌI ảnh chụp TRANG SGK (có tranh, nhãn "khám phá"/"hoạt động"/"luyện tập", bài tập đánh số, số trang) đều là SGK — PHẢI đọc hết và soạn ĐỦ mọi phần, mọi bài tập trong các ảnh đó như tiết học bình thường. Tích hợp STEM TUYỆT ĐỐI KHÔNG làm mất bất kỳ phần/bài tập SGK nào (LỖI CÓ THẬT: Toán 4 có tích hợp STEM, ảnh SGK có đủ khám phá + hoạt động + luyện tập nhưng giáo án chỉ soạn phần luyện tập — SAI HOÀN TOÀN). Nếu GV KHÔNG đính kèm ảnh Kế hoạch giáo dục, tự suy luận hợp lý (các) môn tích hợp dựa vào nội dung ô "${customNote}" và nội dung bài "${d.tenBai}"${hasSgkAttached ? '/SGK đã đính kèm' : ''}.
 
@@ -5041,57 +5079,66 @@ ${H2('Câu hỏi 1 (trang …)')}
 <tr><td>- GV hỏi: …?</td><td>- HS trả lời: …</td></tr>
 [… "Câu hỏi 2", "Câu hỏi 3"… — ĐỦ mọi câu hỏi của sách, đến câu CUỐI CÙNG]`;
   // KHOA HỌC (GV quy định 13/10/2026, thay cách chia 2 phần "Hoạt động / Luyện tập"): mỗi đề mục lớn của sách là 1 đề mục của mục B;
-  // trong đó bàn tay → "HĐ khám phá 1, 2…", dấu hỏi → "HĐ thực hành 1, 2…", đánh lại từ 1 trong từng đề mục.
-  const QT_MUC_TT_KH = `CÁCH GHI MÔN KHOA HỌC (GV quy định — áp dụng cho MỌI bài): (1) mỗi ĐỀ MỤC LỚN của sách (dòng chữ in đậm cỡ lớn có số, VD "1. Âm thanh và nguồn phát âm thanh", "2. Sự lan truyền âm thanh") → 1 hàng đề mục gộp 2 cột trong mục B: "1. [tên]", "2. [tên]"… (tiết chỉ có 1 đề mục lớn → chỉ ghi tên, không số); (2) BÊN TRONG mỗi đề mục, theo đúng thứ tự sách: mỗi mục dưới biểu tượng BÀN TAY (số màu vàng 1, 2, 3…) → 1 hàng tên "HĐ khám phá 1", "HĐ khám phá 2"…; mỗi câu dưới biểu tượng DẤU CHẤM HỎI (số màu xanh 1, 2…) → 1 hàng tên "HĐ thực hành 1", "HĐ thực hành 2"…; số ĐÁNH LẠI TỪ 1 trong từng đề mục; khối bàn tay / dấu hỏi KHÔNG có số (chỉ 1 khối trong đề mục) → "HĐ khám phá" / "HĐ thực hành" (không số). Hàng tên là hàng gộp 2 cột in đậm (như hàng "Bài 1" của Toán), ngay dưới là ĐỦ các hàng tương tác GV↔HS (hàng đầu mời HS đọc yêu cầu / đọc câu hỏi); (3) các ý gạch đầu dòng, "Chuẩn bị", "Tiến hành", câu hỏi kèm theo bên trong MỘT mục → KHÔNG thành hàng tên, chỉ là các hàng tương tác. Tiểu mục chữ của sách ("a) …", "b) …") → hàng nhãn in đậm nghiêng ở ô GV, ô HS trống, KHÔNG gộp ô. TUYỆT ĐỐI KHÔNG: chia "1. Hoạt động" / "2. Luyện tập"; ghi "Hoạt động 1", "Câu hỏi 1"; viết dòng "Thực hành, thí nghiệm" / "Câu hỏi, thảo luận"; đánh số "2.1.", "3.2."; bỏ sót mục nào của sách. ĐẾM ĐỦ: bàn tay có bao nhiêu số (kể cả số ở ĐẦU trang sau, dù không in lại biểu tượng) thì có bấy nhiêu "HĐ khám phá"; dấu hỏi có bao nhiêu số thì có bấy nhiêu "HĐ thực hành" — KHÔNG để câu hỏi xuống mục C. Khung "Em có thể" ở cuối bài → mục C, CHỈ các hàng tương tác vận dụng, KHÔNG có hàng tên. Bài ôn tập chỉ có câu hỏi (không có đề mục lớn) → "B. Luyện tập" với các hàng "HĐ thực hành 1", "HĐ thực hành 2"… MẪU:
+  // trong đó bàn tay → "HĐ khám phá 1, 2…", dấu hỏi → "Câu hỏi thực hành 1, 2…", đánh lại từ 1 trong từng đề mục.
+  const QT_MUC_TT_KH = `CÁCH GHI MÔN KHOA HỌC (GV quy định — áp dụng cho MỌI bài): (1) mỗi ĐỀ MỤC LỚN của sách (dòng chữ in đậm cỡ lớn có số, VD "1. Âm thanh và nguồn phát âm thanh", "2. Sự lan truyền âm thanh") → 1 hàng đề mục gộp 2 cột trong mục B, ghi ĐÚNG SỐ IN TRONG SÁCH: "1. [tên]", "2. [tên]"… (tiết 2, 3 của bài bắt đầu từ đề mục 2, 3… thì ghi đúng "2. …", "3. …" — KHÔNG đánh lại thành "1."); NGAY dưới dòng đề mục lớn, TRƯỚC biểu tượng bàn tay / dấu hỏi đầu tiên, sách có ĐOẠN THÔNG TIN (khung chữ nền màu, kèm hình) → đó là phần khám phá kiến thức mới: soạn ĐỦ các hàng tương tác (GV yêu cầu HS đọc thông tin, quan sát hình; hỏi – đáp nội dung; GV chốt) ngay dưới hàng đề mục, TRƯỚC "HĐ khám phá 1", KHÔNG có hàng tên; (2) BÊN TRONG mỗi đề mục, theo đúng thứ tự sách: mỗi mục dưới biểu tượng BÀN TAY (số màu vàng 1, 2, 3…) → 1 hàng tên "HĐ khám phá 1", "HĐ khám phá 2"…; mỗi câu dưới biểu tượng DẤU CHẤM HỎI (số màu xanh 1, 2…) → 1 hàng tên "Câu hỏi thực hành 1", "Câu hỏi thực hành 2"…; số ghi ĐÚNG SỐ IN trong sách (đánh lại từ 1 trong từng đề mục); khối bàn tay / dấu hỏi KHÔNG có số (chỉ 1 khối trong đề mục) → "HĐ khám phá" / "Câu hỏi thực hành" (không số). ĐỀ MỤC LỚN CHỈ CÓ BÀN TAY, KHÔNG có dấu chấm hỏi → KHÔNG ghi hàng tên "HĐ khám phá": ngay dưới hàng đề mục là các hàng tương tác — GV yêu cầu HS đọc thông tin (nếu sách có đoạn thông tin trước hoạt động), rồi GV yêu cầu HS quan sát / làm thí nghiệm, thực hiện yêu cầu, trình bày, GV chốt. Hàng tên là hàng gộp 2 cột in đậm (như hàng "Bài 1" của Toán), ngay dưới là ĐỦ các hàng tương tác GV↔HS (hàng đầu mời HS đọc yêu cầu / đọc câu hỏi); (3) các ý gạch đầu dòng, "Chuẩn bị", "Tiến hành", câu hỏi kèm theo bên trong MỘT mục → KHÔNG thành hàng tên, chỉ là các hàng tương tác. Tiểu mục chữ của sách ("a) …", "b) …") → hàng nhãn in đậm nghiêng ở ô GV, ô HS trống, KHÔNG gộp ô. TUYỆT ĐỐI KHÔNG: chia "1. Hoạt động" / "2. Luyện tập"; ghi "Hoạt động 1", "Câu hỏi 1"; viết dòng "Thực hành, thí nghiệm" / "Câu hỏi, thảo luận"; đánh số "2.1.", "3.2."; bỏ sót mục nào của sách. ĐẾM ĐỦ: bàn tay có bao nhiêu số (kể cả số ở ĐẦU trang sau, dù không in lại biểu tượng) thì có bấy nhiêu "HĐ khám phá"; dấu hỏi có bao nhiêu số thì có bấy nhiêu "Câu hỏi thực hành" — KHÔNG để câu hỏi xuống mục C. Các khung "Em có biết?", "Em đã học", "Em có thể" chỉ là hoạt động thêm, KHÔNG có hàng tên: "Em có biết?" → vài hàng GV giới thiệu thêm ngay cuối đề mục / hoạt động có khung đó; "Em đã học" → hàng GV chốt kiến thức của tiết; "Em có thể" ở cuối bài → mục C, CHỈ các hàng tương tác vận dụng, củng cố, dặn dò. Bài ôn tập chỉ có câu hỏi (không có đề mục lớn) → "B. Luyện tập" với các hàng "Câu hỏi thực hành 1", "Câu hỏi thực hành 2"… MẪU:
 <tr class="row-section"><td colspan="2">B. Hình thành kiến thức</td></tr>
 ${H2('1. [Tên đề mục lớn thứ nhất của sách]')}
 ${H2('HĐ khám phá 1')}
-<tr><td>- GV mời HS đọc yêu cầu HĐ khám phá 1 (trang …).</td><td>- HS đọc yêu cầu.</td></tr>
+<tr><td>- GV yêu cầu HS đọc và thực hiện HĐ khám phá 1 (trang …).</td><td>- HS đọc yêu cầu.</td></tr>
 <tr><td>- GV tổ chức cho HS làm thí nghiệm / quan sát hình …, thảo luận …</td><td>- HS …</td></tr>
 ${H2('HĐ khám phá 2')}
 <tr><td>- GV …</td><td>- HS …</td></tr>
-${H2('HĐ thực hành 1')}
-<tr><td>- GV mời HS đọc câu hỏi 1 (trang …).</td><td>- HS đọc câu hỏi.</td></tr>
+${H2('Câu hỏi thực hành 1')}
+<tr><td>- GV yêu cầu HS đọc và trả lời Câu hỏi thực hành 1 (trang …).</td><td>- HS đọc câu hỏi.</td></tr>
 <tr><td>- GV hỏi: …?</td><td>- HS trả lời: …</td></tr>
-${H2('HĐ thực hành 2')}
+${H2('Câu hỏi thực hành 2')}
 <tr><td>- GV …</td><td>- HS …</td></tr>
 ${H2('2. [Tên đề mục lớn thứ hai của sách]')}
 ${H2('HĐ khám phá')}
 <tr><td>- GV …</td><td>- HS …</td></tr>
-${H2('HĐ thực hành')}
+${H2('Câu hỏi thực hành')}
 <tr><td>- GV …</td><td>- HS …</td></tr>
 [… mẫu chỉ minh hoạ cách ghi, KHÔNG phải số lượng — sách có bao nhiêu đề mục lớn, bao nhiêu mục bàn tay / dấu hỏi thì viết ĐỦ bấy nhiêu]`;
   const QT_MUC_TT = d.mon === 'Khoa học' ? QT_MUC_TT_KH : QT_MUC_TT_CHUNG;
   const khungAnh = taoKhungTuAnh(docAnhTV || docAnhToan || docAnhKhac);
   // KHOA HỌC ĐÃ ĐỌC ẢNH SGK (GV báo 13/10/2026: bàn tay in rõ 1, 2, 3 mà chỉ soạn tới 2): mục B của mẫu giáo án VẼ SẴN ĐỦ từng
-  // đề mục lớn và từng hàng tên "HĐ khám phá n" / "HĐ thực hành n" kèm các hàng tương tác — AI chép đủ những gì được vẽ,
+  // đề mục lớn và từng hàng tên "HĐ khám phá n" / "Câu hỏi thực hành n" kèm các hàng tương tác — AI chép đủ những gì được vẽ,
   // phần chỉ liệt kê / mô tả thì hay bỏ sót (bài học đã lặp lại nhiều lần với Toán, Tiếng Việt). Không đọc được ảnh → mẫu chung như cũ.
   const khungBKH = (() => {
     if (d.mon !== 'Khoa học' || !docAnhKhac) return '';
     const kh = dsKhoaHocTheoDeMuc(docAnhKhac);
     if (!kh.muc.length) return '';
     const that = kh.dm.filter(x => !x.ao);
-    const nKP = kh.muc.filter(x => x.loai === 'kp').length, nTH = kh.muc.length - nKP;
+    const nKP = kh.muc.filter(x => x.loai === 'kp').length, nTH = kh.muc.length - nKP, nKPten = kh.muc.filter(x => x.loai === 'kp' && !x.anTen).length;
     const hang = (a, b) => `<tr>\n  <td>${a}</td>\n  <td>${b}</td>\n</tr>`;
     const tr0 = x => x.trang ? ' (trang ' + x.trang + ')' : '';
     const sach = t => String(t || '').replace(/[«»\[\]]/g, '"');
     const dong = [`<tr class="row-section"><td colspan="2">${!that.length && !nKP ? 'B. Luyện tập' : 'B. Hình thành kiến thức'}</td></tr>`];
     kh.dm.forEach(dm => {
-      if (!dm.ao) dong.push(H2((that.length >= 2 ? (that.indexOf(dm) + 1) + '. ' : '') + dm.ten));
+      if (!dm.ao) dong.push(H2((dm.so > 0 ? dm.so + '. ' : that.length >= 2 ? (that.indexOf(dm) + 1) + '. ' : '') + dm.ten));
+      if (!dm.ao && (dm.thongTin || []).length) dong.push(`   (đoạn thông tin trong sách ngay dưới đề mục — «${sach(dm.thongTin.join('; '))}» — khám phá kiến thức mới, soạn TRƯỚC hàng tên đầu tiên, KHÔNG có hàng tên)`,
+        hang(`- GV yêu cầu HS đọc thông tin và quan sát hình [số hình]${tr0(dm)}.`, '- HS đọc thông tin, quan sát hình.'),
+        hang('- GV hỏi: [câu hỏi cụ thể tìm hiểu nội dung thông tin]', '- HS trả lời: [câu trả lời đúng theo thông tin trong sách]'),
+        hang('- GV nhận xét, chốt: [kiến thức mới rút ra từ thông tin].', '- HS lắng nghe, ghi nhớ.'));
       dm.muc.forEach(x => {
-        if (x.loai === 'kp') dong.push(H2(x.nhan) + `\n   (bàn tay trong sách — «${sach(x.ten)}»)`,
-          hang(`- GV mời HS đọc yêu cầu ${x.nhan}${tr0(x)}.`, '- HS đọc yêu cầu.'),
+        if (x.anTen) dong.push(`   (bàn tay trong sách — «${sach(x.ten)}» — đề mục này KHÔNG có câu hỏi dấu hỏi → KHÔNG ghi hàng tên "HĐ khám phá", soạn các hàng tương tác ngay trong đề mục)`,
+          hang(`- GV yêu cầu HS [đọc yêu cầu / quan sát hình … — đúng như sách] và thực hiện${x.soIn ? ' yêu cầu ' + x.soIn : ''}${tr0(x)}.`, '- HS [đọc yêu cầu / quan sát hình].'),
+          hang('- GV tổ chức cho HS [hình thức cụ thể: làm thí nghiệm … / quan sát hình … / thảo luận nhóm đôi, nhóm 4] để [nhiệm vụ đúng yêu cầu trong sách].', '- HS [thực hiện cụ thể: làm thí nghiệm, quan sát, thảo luận…].'),
+          hang('- GV mời [HS / đại diện nhóm] trình bày kết quả.', '- [HS / Đại diện nhóm] trình bày: [kết quả CỤ THỂ, ĐẦY ĐỦ]; các bạn khác nhận xét, bổ sung.'),
+          hang('- GV nhận xét, chốt: [kiến thức rút ra].', '- HS lắng nghe, ghi nhớ.'));
+        else if (x.loai === 'kp') dong.push(H2(x.nhan) + `\n   (bàn tay trong sách — «${sach(x.ten)}»)`,
+          hang(`- GV yêu cầu HS đọc và thực hiện ${x.nhan}${tr0(x)}.`, '- HS đọc yêu cầu.'),
           hang('- GV tổ chức cho HS [hình thức cụ thể: làm thí nghiệm … / quan sát hình … / thảo luận nhóm đôi, nhóm 4] để [nhiệm vụ đúng yêu cầu trong sách].', '- HS [thực hiện cụ thể: làm thí nghiệm, quan sát, thảo luận…].'),
           hang('- GV mời [HS / đại diện nhóm] trình bày kết quả.', '- [HS / Đại diện nhóm] trình bày: [kết quả CỤ THỂ, ĐẦY ĐỦ]; các bạn khác nhận xét, bổ sung.'),
           hang('- GV nhận xét, chốt: [kiến thức rút ra].', '- HS lắng nghe, ghi nhớ.'));
         else dong.push(H2(x.nhan) + `\n   (dấu hỏi trong sách — «${sach(x.ten)}»)`,
-          hang(`- GV mời HS đọc câu hỏi${x.soIn ? ' ' + x.soIn : ''}${tr0(x)}.`, '- HS đọc câu hỏi.'),
+          hang(`- GV yêu cầu HS đọc và trả lời ${x.nhan}${tr0(x)}.`, '- HS đọc câu hỏi.'),
           hang('- GV hỏi: [câu hỏi gợi mở cụ thể dẫn tới câu trả lời; nêu hình thức: cá nhân / nhóm đôi]', '- HS [suy nghĩ / trao đổi nhóm đôi], tìm câu trả lời.'),
           hang('- GV mời HS trả lời.', '- HS trả lời: [câu trả lời ĐẦY ĐỦ, CỤ THỂ]; các bạn khác nhận xét, bổ sung.'),
           hang('- GV nhận xét, chốt: [ý đúng].', '- HS lắng nghe, ghi nhớ.'));
       });
     });
-    dong.push(`[⚠️ MỤC B CỦA TIẾT NÀY PHẦN MỀM ĐÃ VẼ SẴN THEO ẢNH SGK: ${that.length ? that.length + ' đề mục lớn, ' : ''}${nKP} "HĐ khám phá" (bàn tay) và ${nTH} "HĐ thực hành" (dấu hỏi) — viết ĐỦ TẤT CẢ các hàng đề mục, hàng tên và các hàng tương tác ở trên, đúng số, đúng thứ tự, KHÔNG dừng giữa chừng, KHÔNG gộp hai mục làm một, KHÔNG đổi tên hàng; thay mọi chỗ [ … ] bằng nội dung THẬT, CỤ THỂ của bài (cần thì thêm hàng hỏi – đáp); dòng "(bàn tay / dấu hỏi trong sách …)" chỉ để nhận biết mục — KHÔNG chép vào giáo án.]`);
+    dong.push(`[⚠️ MỤC B CỦA TIẾT NÀY PHẦN MỀM ĐÃ VẼ SẴN THEO ẢNH SGK: ${that.length ? that.length + ' đề mục lớn, ' : ''}${nKPten} "HĐ khám phá" (bàn tay)${nKP > nKPten ? ' + ' + (nKP - nKPten) + ' mục bàn tay không có hàng tên' : ''} và ${nTH} "Câu hỏi thực hành" (dấu hỏi) — viết ĐỦ TẤT CẢ các hàng đề mục, hàng tên và các hàng tương tác ở trên, đúng số, đúng thứ tự, KHÔNG dừng giữa chừng, KHÔNG gộp hai mục làm một, KHÔNG đổi tên hàng; thay mọi chỗ [ … ] bằng nội dung THẬT, CỤ THỂ của bài (cần thì thêm hàng hỏi – đáp); dòng "(bàn tay / dấu hỏi / đoạn thông tin trong sách …)" chỉ để nhận biết mục — KHÔNG chép vào giáo án.]`);
     return dong.join('\n') + '\n';
   })();
   // Quy trình LUYỆN ĐỌC do GV quy định — dùng chung cho lớp 2-3 và cho tiết đọc bài lớp 1 học kì 2
@@ -5701,8 +5748,8 @@ ${hasSgkAttached ? `3b. ƯU TIÊN TUYỆT ĐỐI — ĐÃ CÓ SGK THẬT Ở TR�
    • Đề mục con của mục B đặt tên theo ĐÚNG các phần in trong SGK (trừ những tiết đã có QUY TRÌNH CỐ ĐỊNH nêu ở phần LƯU Ý RIÊNG phía trên — tiết Tiếng Việt Đọc và các tiết có quy trình thì giữ nguyên đề mục của quy trình đó).
    • ĐÁNH SỐ: nếu mục B có TỪ 2 ĐỀ MỤC CON TRỞ LÊN thì ghi "1. [Tên]", "2. [Tên]", "3. [Tên]"...; nếu chỉ có ĐÚNG 1 đề mục con thì ghi thẳng "[Tên]", KHÔNG đánh số.
    • TUYỆT ĐỐI KHÔNG dùng lối ghi "Hoạt động 1: [Tên]", "Hoạt động 2: [Tên]" cho đề mục con CẤP 1 của mục B (SAI: "Hoạt động 1: Luyện đọc tiếng, từ" — ĐÚNG: "1. Luyện đọc tiếng, từ"; SAI: "1. Đọc văn bản" khi đó là đề mục con duy nhất — ĐÚNG: "Đọc văn bản").
-   • ${mucTT ? `Sắp xếp LINH HOẠT theo nội dung trang, tối đa 3 cấp như môn Toán (xem 5c): phần / đề mục chính đánh số "1.", "2."; từng hoạt động / câu hỏi / bài là hàng tên KHÔNG đánh số đề mục (${d.mon === 'Khoa học' ? '"HĐ khám phá 1", "HĐ thực hành 1" — đánh lại từ 1 trong từng đề mục lớn' : '"Hoạt động 1 (trang …)", "Câu hỏi 1 (trang …)"'}); tiểu mục chữ của sách ("a) Địa hình", "b) Khí hậu"…) giữ ĐỦ, mỗi tiểu mục 1 hàng nhãn in đậm nghiêng ở ô GV, ô HS trống, KHÔNG gộp ô; ý / câu hỏi nhỏ trong một hoạt động chỉ là hàng tương tác — KHÔNG "2.1.", KHÔNG đánh số nối tiếp đề mục chính.` : mucNho ? `Các mục SGK đánh số BÊN TRONG một hoạt động chính là MỤC NHỎ — ghi đúng cách MỤC NHỎ ở quy tắc 5c: hàng "[số hoạt động chính].[số mục nhỏ]. [tên]" in đậm nghiêng ở ô GV, ô HS để trống, KHÔNG gộp 2 cột, KHÔNG đánh số tiếp theo hoạt động chính.${d.mon === 'Khoa học' ? ' RIÊNG KHOA HỌC: khi CẢ phần bàn tay VÀ phần dấu hỏi đều có mục đánh số riêng thì chia 2 mục "1. Thực hành, thí nghiệm" (1.1, 1.2…) và "2. Câu hỏi, thảo luận" (2.1, 2.2…); chỉ MỘT phần có đánh số thì KHÔNG ghi dòng biểu tượng, các mục đánh số đó là mục nhỏ, ý/câu hỏi không đánh số soạn ngay trong mục đang có (xem 5c).' : ''}` : MON_SO_MUC_SGK.includes(d.mon) ? `Các mục SGK đánh số BÊN TRONG một phần (VD các bài 1, 2, 3 trong "Luyện tập"; các câu hỏi trong "Trả lời câu hỏi") KHÔNG phải đề mục: KHÔNG viết thành hàng đề mục riêng (hàng gộp 2 cột), KHÔNG đánh số tiếp theo đề mục con, KHÔNG đẻ thêm đề mục — soạn NGAY TRONG đề mục của phần đó, mỗi mục mở đầu bằng hàng GV "- GV yêu cầu HS đọc bài 1: \"[tên đúng như SGK]\"" (câu hỏi: "câu hỏi 1") rồi đủ các hàng tương tác (VD: "2. Luyện tập" → ngay dưới là hàng "- GV yêu cầu HS đọc bài 1: \"Em đồng tình hay không đồng tình?\"" và các hàng của bài 1, rồi hàng "- GV yêu cầu HS đọc bài 2: \"Xử lí tình huống\"" và các hàng của bài 2…).` : `Các hàng "Bài 1", "Bài 2", "Câu 1"... là CẤP DƯỚI của đề mục con, giữ nguyên số bài đúng như SGK, KHÔNG tính vào việc đánh số đề mục con.`}
-   • ⚠️⚠️ SGK ĐÁNH SỐ ${mucNho ? 'CÁC MỤC CHÍNH' : 'MỤC NHỎ'} 1, 2, 3 THÌ MỖI SỐ LÀ MỘT ĐỀ MỤC CON RIÊNG (1 hàng tên riêng + các hàng tương tác của riêng nó; áp dụng khi các mục 1, 2, 3 là các mục CHÍNH của trang SGK — bài tập/câu hỏi đánh số NẰM BÊN TRONG một phần "Khám phá"/"Hoạt động"/"Luyện tập"... thì là CẤP 2 ${mucTT ? (d.mon === 'Khoa học' ? '— hàng tên "HĐ khám phá 1" (bàn tay) / "HĐ thực hành 1" (dấu hỏi) trong đúng đề mục lớn của sách (xem 5c)' : '— hàng tên KHÔNG đánh số đề mục như "Bài 1" của Toán: "Hoạt động 1 (trang …)", "Câu hỏi 1 (trang …)", "a) [tên]" (xem 5c)') : mucNho ? '— là MỤC NHỎ: hàng "[số hoạt động chính].[số mục nhỏ]. [tên]" in đậm nghiêng ở ô GV, ô HS để trống (xem 5c)' : MON_SO_MUC_SGK.includes(d.mon) ? '— KHÔNG thành hàng đề mục, soạn NGAY TRONG đề mục của phần đó (hàng "- GV yêu cầu HS đọc bài 1/câu hỏi 1: …")' : '"Bài 1", "Câu 1"... dưới đề mục của phần đó'}, xem QUY TẮC 5) — TUYỆT ĐỐI KHÔNG gộp 2-3 mục của SGK vào chung một đề mục con, cũng KHÔNG bỏ sót mục nào. LỖI CÓ THẬT: tiết Tiếng Việt Viết trang 53-54 in rõ mục 1, mục 2 và mục 3 ("So sánh trình tự miêu tả..."), nhưng giáo án chỉ có 2 đề mục con và nhét mục 3 vào bên trong mục 2 — SAI, phải tách thành "1. ...", "2. ...", "3. ..." đủ 3 đề mục con. Quy tắc đánh số "1.", "2.", "3." này CHỈ áp dụng cho đề mục con CẤP 1 — KHÔNG áp dụng cho "Bài 1"/"Câu 1" (số Bài/Câu luôn giữ nguyên đúng như SGK ghi, dù mục chỉ có 1 Bài/Câu).
+   • ${mucTT ? `Sắp xếp LINH HOẠT theo nội dung trang, tối đa 3 cấp như môn Toán (xem 5c): phần / đề mục chính đánh số "1.", "2."; từng hoạt động / câu hỏi / bài là hàng tên KHÔNG đánh số đề mục (${d.mon === 'Khoa học' ? '"HĐ khám phá 1", "Câu hỏi thực hành 1" — đánh lại từ 1 trong từng đề mục lớn' : '"Hoạt động 1 (trang …)", "Câu hỏi 1 (trang …)"'}); tiểu mục chữ của sách ("a) Địa hình", "b) Khí hậu"…) giữ ĐỦ, mỗi tiểu mục 1 hàng nhãn in đậm nghiêng ở ô GV, ô HS trống, KHÔNG gộp ô; ý / câu hỏi nhỏ trong một hoạt động chỉ là hàng tương tác — KHÔNG "2.1.", KHÔNG đánh số nối tiếp đề mục chính.` : mucNho ? `Các mục SGK đánh số BÊN TRONG một hoạt động chính là MỤC NHỎ — ghi đúng cách MỤC NHỎ ở quy tắc 5c: hàng "[số hoạt động chính].[số mục nhỏ]. [tên]" in đậm nghiêng ở ô GV, ô HS để trống, KHÔNG gộp 2 cột, KHÔNG đánh số tiếp theo hoạt động chính.${d.mon === 'Khoa học' ? ' RIÊNG KHOA HỌC: khi CẢ phần bàn tay VÀ phần dấu hỏi đều có mục đánh số riêng thì chia 2 mục "1. Thực hành, thí nghiệm" (1.1, 1.2…) và "2. Câu hỏi, thảo luận" (2.1, 2.2…); chỉ MỘT phần có đánh số thì KHÔNG ghi dòng biểu tượng, các mục đánh số đó là mục nhỏ, ý/câu hỏi không đánh số soạn ngay trong mục đang có (xem 5c).' : ''}` : MON_SO_MUC_SGK.includes(d.mon) ? `Các mục SGK đánh số BÊN TRONG một phần (VD các bài 1, 2, 3 trong "Luyện tập"; các câu hỏi trong "Trả lời câu hỏi") KHÔNG phải đề mục: KHÔNG viết thành hàng đề mục riêng (hàng gộp 2 cột), KHÔNG đánh số tiếp theo đề mục con, KHÔNG đẻ thêm đề mục — soạn NGAY TRONG đề mục của phần đó, mỗi mục mở đầu bằng hàng GV "- GV yêu cầu HS đọc bài 1: \"[tên đúng như SGK]\"" (câu hỏi: "câu hỏi 1") rồi đủ các hàng tương tác (VD: "2. Luyện tập" → ngay dưới là hàng "- GV yêu cầu HS đọc bài 1: \"Em đồng tình hay không đồng tình?\"" và các hàng của bài 1, rồi hàng "- GV yêu cầu HS đọc bài 2: \"Xử lí tình huống\"" và các hàng của bài 2…).` : `Các hàng "Bài 1", "Bài 2", "Câu 1"... là CẤP DƯỚI của đề mục con, giữ nguyên số bài đúng như SGK, KHÔNG tính vào việc đánh số đề mục con.`}
+   • ⚠️⚠️ SGK ĐÁNH SỐ ${mucNho ? 'CÁC MỤC CHÍNH' : 'MỤC NHỎ'} 1, 2, 3 THÌ MỖI SỐ LÀ MỘT ĐỀ MỤC CON RIÊNG (1 hàng tên riêng + các hàng tương tác của riêng nó; áp dụng khi các mục 1, 2, 3 là các mục CHÍNH của trang SGK — bài tập/câu hỏi đánh số NẰM BÊN TRONG một phần "Khám phá"/"Hoạt động"/"Luyện tập"... thì là CẤP 2 ${mucTT ? (d.mon === 'Khoa học' ? '— hàng tên "HĐ khám phá 1" (bàn tay) / "Câu hỏi thực hành 1" (dấu hỏi) trong đúng đề mục lớn của sách (xem 5c)' : '— hàng tên KHÔNG đánh số đề mục như "Bài 1" của Toán: "Hoạt động 1 (trang …)", "Câu hỏi 1 (trang …)", "a) [tên]" (xem 5c)') : mucNho ? '— là MỤC NHỎ: hàng "[số hoạt động chính].[số mục nhỏ]. [tên]" in đậm nghiêng ở ô GV, ô HS để trống (xem 5c)' : MON_SO_MUC_SGK.includes(d.mon) ? '— KHÔNG thành hàng đề mục, soạn NGAY TRONG đề mục của phần đó (hàng "- GV yêu cầu HS đọc bài 1/câu hỏi 1: …")' : '"Bài 1", "Câu 1"... dưới đề mục của phần đó'}, xem QUY TẮC 5) — TUYỆT ĐỐI KHÔNG gộp 2-3 mục của SGK vào chung một đề mục con, cũng KHÔNG bỏ sót mục nào. LỖI CÓ THẬT: tiết Tiếng Việt Viết trang 53-54 in rõ mục 1, mục 2 và mục 3 ("So sánh trình tự miêu tả..."), nhưng giáo án chỉ có 2 đề mục con và nhét mục 3 vào bên trong mục 2 — SAI, phải tách thành "1. ...", "2. ...", "3. ..." đủ 3 đề mục con. Quy tắc đánh số "1.", "2.", "3." này CHỈ áp dụng cho đề mục con CẤP 1 — KHÔNG áp dụng cho "Bài 1"/"Câu 1" (số Bài/Câu luôn giữ nguyên đúng như SGK ghi, dù mục chỉ có 1 Bài/Câu).
 4c. Ô HS phải nêu rõ: HS làm bài tập nào (số bài, trang), đáp án cụ thể — không viết chung chung "HS làm bài tập"
 6. Môn TOÁN: TUYỆT ĐỐI KHÔNG gộp nhiều bài tập vào 1 ô — mỗi bài (Bài 1, Bài 2, Bài 3...) có 1 hàng TÊN BÀI riêng ("Bài [số]: [tên bài] (trang [số])") rồi ĐỦ các hàng tương tác riêng của bài đó bên dưới (xem LƯU Ý RIÊNG MÔN TOÁN) — KHÔNG dồn cả bài vào 1 hàng
 6c. Nếu 1 bài có nhiều ý nhỏ a, b, c, d... (VD: Bài 1 gồm ý a) b) c)): TUYỆT ĐỐI KHÔNG viết dính liền các ý vào chung 1 đoạn văn xuôi — mỗi ý a), b), c)... PHẢI xuống dòng riêng (dùng <br> giữa các ý, trong CÙNG 1 hàng <tr>) ở CẢ ô GV (đề bài từng ý) LẪN ô HS (đáp án từng ý), để dễ đối chiếu từng ý một. VÍ DỤ MẪU CHÍNH XÁC PHẢI LÀM THEO (hàng TRÌNH BÀY KẾT QUẢ của 1 bài có 3 ý a, b, c — đây CHỈ là 1 trong các hàng của bài; bài đó VẪN PHẢI có hàng tên bài riêng và đủ các hàng khác theo quy tắc 2b: đọc đề + nêu yêu cầu, gợi mở, HS làm bài, nhận xét chốt):
@@ -5755,7 +5802,7 @@ ${khungRieng ? `5. QUY TẮC ĐẶT TÊN & ĐÁNH CHỮ CÁI CÁC MỤC HOẠT �
 ${khungRieng ? '' : `6i. ĐA DẠNG HÌNH THỨC TỔ CHỨC (mọi môn, nhất là Toán và Tiếng Việt — GV quy định 12/10/2026): các hoạt động / bài tập / câu hỏi trong tiết KHÔNG tổ chức đều đều một kiểu (SAI: bài nào cũng "GV yêu cầu HS làm vào vở" | "HS làm bài", câu nào cũng GV hỏi – 1 HS trả lời). Thay đổi luân phiên cho phù hợp từng bài: làm cá nhân (${khongBangCon ? 'vở, phiếu học tập' : 'vở, bảng con, phiếu học tập'}); thảo luận nhóm đôi / nhóm 4 (đại diện trình bày, nhóm khác nhận xét, bổ sung); trò chơi học tập hợp nội dung ("Ai nhanh, ai đúng", "Truyền điện", "Tiếp sức", "Rung chuông vàng", "Hái hoa dân chủ", "Ô chữ"…); đóng vai; thi đua giữa các tổ; chia sẻ trước lớp. Mỗi tiết CHỈ 1 trò chơi là đủ — SGK của tiết đã có phần trò chơi thì các bài tập / câu hỏi khác KHÔNG tổ chức trò chơi nữa. Hình thức chỉ là CÁCH TỔ CHỨC — nội dung, câu hỏi, bài tập, đáp án vẫn ĐÚNG kiến thức của bài trong SGK; KHÔNG thêm bớt bài, KHÔNG đổi đề mục, quy trình, số bước đã quy định ở trên. Tổ chức trò chơi: hàng GV nêu tên trò chơi, cách chơi, luật ngắn gọn; hàng HS ghi HS chơi kèm kết quả cụ thể; sau đó GV nhận xét, tuyên dương, chốt kiến thức.
 `}${khongBangCon ? `6j. LỚP 2–5 KHÔNG DÙNG BẢNG CON (GV quy định 29/11/2026): TUYỆT ĐỐI KHÔNG tổ chức hình thức "bảng con" (không ghi "làm bảng con", "viết bảng con", "giơ bảng con"…) cho bất kỳ hoạt động / bài tập nào — thay bằng: làm vở (vở ô li, vở bài tập), phiếu học tập, giấy nháp, thảo luận nhóm, chia sẻ trước lớp, trò chơi học tập (nếu nội dung bài phù hợp).${d.mon === 'Tiếng Việt' && /chữ hoa/i.test(d.tenBai || '') ? ' (Riêng quy trình Tập viết chữ hoa đã quy định cố định ở trên vẫn giữ nguyên.)' : ''}
 ` : ''}   CÁCH ĐẶT CÁC PHẦN CỦA SGK VÀO 3 MỤC: tranh/câu hỏi/trò chơi mở đầu bài (Khởi động) → mục A; MỌI phần in trong SGK như "Khám phá", "Hoạt động", "Thực hành", "Luyện tập", "Luyện tập theo văn bản đọc"... → mỗi phần là 1 ĐỀ MỤC CON đánh số "1.", "2.", "3." NẰM TRONG mục B, đúng thứ tự SGK in ${mucNho ? '(tiết CHỈ có 1 phần mang nhãn chung "Khám phá", "Luyện tập", "Thực hành" — hoặc cả tiết chỉ có "Vận dụng": KHÔNG viết tên phần đó thành đề mục con, vì phần đó CHÍNH LÀ mục B — "Khám phá" → "B. Hình thành kiến thức", "Luyện tập"/"Thực hành"/"Vận dụng" → "B. Luyện tập"; các mục ĐÁNH SỐ 1, 2, 3 của phần đó là các đề mục con "1. …", "2. …", "3. …" NGAY dưới B, như tiết Luyện tập môn Toán; phần mang tên riêng (VD "Hát", "Quan sát") → 1 đề mục con KHÔNG đánh số — xem 5b)' : '(tiết CHỈ có 1 phần: phần đó là "Luyện tập" → mục B đặt tên "B. Luyện tập", các bài nằm THẲNG dưới B; phần khác → 1 đề mục con KHÔNG đánh số — xem 5b)'}; phần "Vận dụng" cuối bài SGK → mục C${mucTT ? ' (phần Vận dụng của sách → các hàng tương tác vận dụng, liên hệ thực tế; có nhiều mục đánh số thì mỗi mục mở đầu bằng hàng GV nêu / mời HS đọc yêu cầu mục đó)' : mucNho ? ' (phần Vận dụng có các mục đánh số 1, 2, 3 → mỗi mục 1 hàng "1. …", "2. …" IN ĐẬM NGHIÊNG ở ô GV, ô HS để trống, rồi các hàng tương tác)' : ''}. (NGOẠI LỆ: tiết đã có QUY TRÌNH CỐ ĐỊNH ở LƯU Ý RIÊNG phía trên — tiết Tiếng Việt Đọc, Tiếng Việt lớp 1 âm/vần, Tập viết, khung Toán... — thì đề mục con giữ ĐÚNG như quy trình đó, các câu hỏi/bài tập/nội dung SGK nằm BÊN TRONG các đề mục ấy, KHÔNG đẻ thêm đề mục theo tên phần in trong SGK.)
-   HAI CẤP, KHÔNG LẪN LỘN: CẤP 1 = đề mục con của mục B (tên PHẦN của SGK; hoặc tên các MỤC đánh số 1, 2, 3 của SGK khi SGK không chia phần). CẤP 2 = các bài tập/câu hỏi/hoạt động nhỏ SGK đánh số BÊN TRONG một phần: ${mucTT ? (d.mon === 'Khoa học' ? 'mỗi mục bàn tay là 1 hàng tên "HĐ khám phá 1", "HĐ khám phá 2"…, mỗi câu dấu hỏi là 1 hàng tên "HĐ thực hành 1", "HĐ thực hành 2"… (đánh lại từ 1 trong từng đề mục lớn; khối không số → không ghi số), nằm trong đúng đề mục lớn của sách chứa nó, ý nhỏ bên trong chỉ là hàng tương tác (xem 5c), KHÔNG ghi "2.1."' : 'mỗi hoạt động / câu hỏi / bài / tiểu mục là 1 hàng tên KHÔNG đánh số đề mục như "Bài 1" của Toán ("Hoạt động 1 (trang …)", "Câu hỏi 1 (trang …)", "a) [tên]"), ý nhỏ bên trong chỉ là hàng tương tác — sắp xếp linh hoạt theo trang (xem 5c), KHÔNG ghi "2.1."') : mucNho ? 'là MỤC NHỎ — 1 hàng "[số đề mục CẤP 1].[số mục nhỏ]. [tên đúng như SGK]" IN ĐẬM NGHIÊNG ở ô GV, ô HS để trống (KHÔNG gộp 2 cột, KHÔNG ghi "Bài 1"/"Câu 1"/"Hoạt động 1" thành đề mục), các hàng tương tác ngay dưới' : MON_SO_MUC_SGK.includes(d.mon) ? 'KHÔNG viết thành hàng đề mục (không gộp 2 cột) — soạn NGAY TRONG đề mục CẤP 1 của phần đó, mỗi mục mở đầu bằng hàng "- GV yêu cầu HS đọc bài 1: [tên đúng như SGK]" (câu hỏi: "câu hỏi 1"), KHÔNG ghi "Bài 1"/"Câu 1"/"Hoạt động 1" thành đề mục' : 'ghi "Bài 1", "Bài 2"... (hoặc "Câu 1", "Hoạt động 1"... đúng như SGK gọi)'}, số đánh LẠI từ 1 trong mỗi phần như SGK in, đặt ngay dưới đề mục CẤP 1 của phần đó — TUYỆT ĐỐI KHÔNG đánh số nối tiếp chúng cùng cấp với đề mục con (${mucTT ? (d.mon === 'Khoa học' ? 'SAI: "1. Âm thanh và nguồn phát âm thanh" rồi các hàng "2. Thực hiện thí nghiệm", "3. Đặt bàn tay vào cổ…" hoặc "1.1.", "1.2."; ĐÚNG: "1. Âm thanh và nguồn phát âm thanh" → hàng "HĐ khám phá 1" và các hàng tương tác → "HĐ khám phá 2" … → "HĐ thực hành 1" …' : 'SAI: "2. Luyện tập" rồi các hàng "3. Em đồng tình hay không đồng tình?", "4. Xử lí tình huống" hoặc "2.1. Em đồng tình…"; ĐÚNG: "2. Luyện tập" → hàng "Câu hỏi 1 (trang …)" và các hàng hỏi – đáp → hàng "Bài 2: Xử lí tình huống (trang …)" và các hàng tương tác …') : mucNho ? 'SAI: "2. Luyện tập" rồi các hàng đề mục gộp 2 cột "3. Em đồng tình hay không đồng tình?", "4. Xử lí tình huống"; ĐÚNG: "2. Luyện tập" → hàng in đậm nghiêng ở ô GV "2.1. Em đồng tình hay không đồng tình?" (ô HS trống) và các hàng tương tác → "2.2. Xử lí tình huống" …' : MON_SO_MUC_SGK.includes(d.mon) ? 'SAI: "2. Luyện tập" rồi các hàng đề mục "3. Em đồng tình hay không đồng tình?", "4. Xử lí tình huống" (hoặc "1. Em đồng tình…" gộp 2 cột); ĐÚNG: "2. Luyện tập" → hàng "- GV yêu cầu HS đọc bài 1: Em đồng tình hay không đồng tình?" … → hàng "- GV yêu cầu HS đọc bài 2: Xử lí tình huống" …' : 'SAI: "3. Luyện tập", "4. Tính nhẩm", "5. Bài 2"; ĐÚNG: "3. Luyện tập" → "Bài 1: Tính nhẩm (trang ...)" → "Bài 2: [tên bài] (trang ...)"'}).
+   HAI CẤP, KHÔNG LẪN LỘN: CẤP 1 = đề mục con của mục B (tên PHẦN của SGK; hoặc tên các MỤC đánh số 1, 2, 3 của SGK khi SGK không chia phần). CẤP 2 = các bài tập/câu hỏi/hoạt động nhỏ SGK đánh số BÊN TRONG một phần: ${mucTT ? (d.mon === 'Khoa học' ? 'mỗi mục bàn tay là 1 hàng tên "HĐ khám phá 1", "HĐ khám phá 2"…, mỗi câu dấu hỏi là 1 hàng tên "Câu hỏi thực hành 1", "Câu hỏi thực hành 2"… (đánh lại từ 1 trong từng đề mục lớn; khối không số → không ghi số), nằm trong đúng đề mục lớn của sách chứa nó, ý nhỏ bên trong chỉ là hàng tương tác (xem 5c), KHÔNG ghi "2.1."' : 'mỗi hoạt động / câu hỏi / bài / tiểu mục là 1 hàng tên KHÔNG đánh số đề mục như "Bài 1" của Toán ("Hoạt động 1 (trang …)", "Câu hỏi 1 (trang …)", "a) [tên]"), ý nhỏ bên trong chỉ là hàng tương tác — sắp xếp linh hoạt theo trang (xem 5c), KHÔNG ghi "2.1."') : mucNho ? 'là MỤC NHỎ — 1 hàng "[số đề mục CẤP 1].[số mục nhỏ]. [tên đúng như SGK]" IN ĐẬM NGHIÊNG ở ô GV, ô HS để trống (KHÔNG gộp 2 cột, KHÔNG ghi "Bài 1"/"Câu 1"/"Hoạt động 1" thành đề mục), các hàng tương tác ngay dưới' : MON_SO_MUC_SGK.includes(d.mon) ? 'KHÔNG viết thành hàng đề mục (không gộp 2 cột) — soạn NGAY TRONG đề mục CẤP 1 của phần đó, mỗi mục mở đầu bằng hàng "- GV yêu cầu HS đọc bài 1: [tên đúng như SGK]" (câu hỏi: "câu hỏi 1"), KHÔNG ghi "Bài 1"/"Câu 1"/"Hoạt động 1" thành đề mục' : 'ghi "Bài 1", "Bài 2"... (hoặc "Câu 1", "Hoạt động 1"... đúng như SGK gọi)'}, số đánh LẠI từ 1 trong mỗi phần như SGK in, đặt ngay dưới đề mục CẤP 1 của phần đó — TUYỆT ĐỐI KHÔNG đánh số nối tiếp chúng cùng cấp với đề mục con (${mucTT ? (d.mon === 'Khoa học' ? 'SAI: "1. Âm thanh và nguồn phát âm thanh" rồi các hàng "2. Thực hiện thí nghiệm", "3. Đặt bàn tay vào cổ…" hoặc "1.1.", "1.2."; ĐÚNG: "1. Âm thanh và nguồn phát âm thanh" → hàng "HĐ khám phá 1" và các hàng tương tác → "HĐ khám phá 2" … → "Câu hỏi thực hành 1" …' : 'SAI: "2. Luyện tập" rồi các hàng "3. Em đồng tình hay không đồng tình?", "4. Xử lí tình huống" hoặc "2.1. Em đồng tình…"; ĐÚNG: "2. Luyện tập" → hàng "Câu hỏi 1 (trang …)" và các hàng hỏi – đáp → hàng "Bài 2: Xử lí tình huống (trang …)" và các hàng tương tác …') : mucNho ? 'SAI: "2. Luyện tập" rồi các hàng đề mục gộp 2 cột "3. Em đồng tình hay không đồng tình?", "4. Xử lí tình huống"; ĐÚNG: "2. Luyện tập" → hàng in đậm nghiêng ở ô GV "2.1. Em đồng tình hay không đồng tình?" (ô HS trống) và các hàng tương tác → "2.2. Xử lí tình huống" …' : MON_SO_MUC_SGK.includes(d.mon) ? 'SAI: "2. Luyện tập" rồi các hàng đề mục "3. Em đồng tình hay không đồng tình?", "4. Xử lí tình huống" (hoặc "1. Em đồng tình…" gộp 2 cột); ĐÚNG: "2. Luyện tập" → hàng "- GV yêu cầu HS đọc bài 1: Em đồng tình hay không đồng tình?" … → hàng "- GV yêu cầu HS đọc bài 2: Xử lí tình huống" …' : 'SAI: "3. Luyện tập", "4. Tính nhẩm", "5. Bài 2"; ĐÚNG: "3. Luyện tập" → "Bài 1: Tính nhẩm (trang ...)" → "Bài 2: [tên bài] (trang ...)"'}).
    TRƯỚC KHI SOẠN: đọc HẾT toàn bộ ảnh/nội dung SGK (đến tận phần cuối ảnh cuối cùng) để biết chính xác có những phần nào và mỗi phần có bao nhiêu bài tập/câu hỏi/hoạt động — soạn ĐỦ, ĐÚNG THỨ TỰ, KHÔNG bỏ sót bài nào ở phần cuối.
    Các mục La Mã giữ ĐÚNG như khung mẫu bên dưới (I. Yêu cầu cần đạt, II. Đồ dùng dạy học, III. Các hoạt động dạy học, mục Phân hóa đối tượng nếu khung có, rồi mục Điều chỉnh sau tiết dạy) — KHÔNG tự đổi số.
 `}   RIÊNG MÔN TIẾNG VIỆT — TIẾT ĐỌC: LUÔN chỉ 1 mục ở giữa — "B. Hình thành kiến thức" rồi mục cuối "C. Vận dụng, trải nghiệm" — theo đúng quy trình chuẩn ở LƯU Ý RIÊNG MÔN TIẾNG VIỆT phía trên, KHÔNG tách "Luyện tập" thành mục riêng dù bài có thêm bài tập từ vựng/ngữ pháp (bài tập đó vẫn nằm trong mục B như 1 đề mục con).
@@ -5883,7 +5930,7 @@ ${isSTEMTichHop ? `<p class="doc-indent"><strong>2. Yếu tố STEM tích hợp:
 <p class="doc-indent">- [Phẩm chất cụ thể phù hợp bài này, VD: chăm chỉ, nhân ái, trách nhiệm]</p>
 <p class="doc-indent">- [Phẩm chất thứ 2 nếu có]</p>
 ${integrationBlock ? `<p class="doc-indent"><strong>4. Tích hợp/lồng ghép giáo dục:</strong></p>
-<p class="doc-indent">- ${customNote}</p>` : ''}`}
+<p class="doc-indent">- ${laMizuiku ? customNoteTopic + ': [yêu cầu cần đạt Mizuiku đã chọn cho lớp này, 1 câu ngắn]' : customNote}</p>` : ''}`}
 
 <p class="doc-section">II. ĐỒ DÙNG DẠY HỌC</p>
 ${(isDocThuVien || isDocTaiTV) ? `<p class="doc-indent"><strong>- Giáo viên:</strong> [Câu chuyện/sách phù hợp bài "${d.tenBai}" (sách giấy phóng to hoặc bài đọc trên ứng dụng), tranh ảnh minh họa liên quan đến câu chuyện]</p>
@@ -7450,6 +7497,11 @@ function chuanHoaDocAnhKhac(o) {
       x.trinhTu.forEach(t => {
         if (!t || typeof t !== 'object') return;
         if (/^(?:demuc|de\s*muc|đề\s*mục)$/i.test(String(t.loai || '').trim())) { dsMuc.push({ so: t.so, ten: t.ten, trang: t.trang, nhom: [] }); daCoDeMuc = true; return; }
+        if (/^(?:thong\s*tin|thông\s*tin)$/i.test(String(t.loai || '').trim())) {   // GV 02/12/2026: đoạn thông tin ngay dưới đề mục, trước bàn tay → soạn trước HĐ khám phá 1
+          const cuoi = dsMuc[dsMuc.length - 1];
+          if (daCoDeMuc && cuoi && !cuoi.nhom.length && t.ten) (cuoi.thongTin = cuoi.thongTin || []).push(String(t.ten));
+          return;
+        }
         if (!daCoDeMuc) {
           const so = (Array.isArray(t.muc) ? t.muc : []).filter(m => m && m.ten);
           if (so.length) { so.forEach(m => dsMuc.push({ so: m.so, ten: m.ten, trang: m.trang, nhom: [], loaiKhoi: /h[oỏ]i|\?/i.test(String(t.loai || '')) ? 'hoi' : 'tay' })); return; }
@@ -7462,6 +7514,7 @@ function chuanHoaDocAnhKhac(o) {
       if (Array.isArray(phu.nhom)) m.nhom = (Array.isArray(m.nhom) ? m.nhom : []).concat(phu.nhom);
       if (Array.isArray(phu.con)) m.con = (Array.isArray(m.con) ? m.con : []).concat(phu.con);
       if (Array.isArray(phu.khac)) m.khac = (Array.isArray(m.khac) ? m.khac : []).concat(phu.khac);
+      if (Array.isArray(phu.thongTin)) m.thongTin = (Array.isArray(m.thongTin) ? m.thongTin : []).concat(phu.thongTin);
     }).map(m => {
       // Khoa học: nội dung trong đề mục lớn chia theo BIỂU TƯỢNG — bàn tay (thực hành, thí nghiệm) / dấu hỏi (câu hỏi, thảo luận)
       const nhom0 = (Array.isArray(m && m.nhom) ? m.nhom : []).map(n => ({
@@ -7484,6 +7537,7 @@ function chuanHoaDocAnhKhac(o) {
       })).filter(x => x.chu && x.ten && laTenNganMuc(x.ten)).slice(0, 8);
       return {
         so: soNguyenAnh(m && m.so, 20), ten: ten(m && m.ten), trang: trangSo(m), nhom, phu, loaiKhoi: (m && m.loaiKhoi) || '',
+        thongTin: (Array.isArray(m && m.thongTin) ? m.thongTin : []).map(k => chuoiGon(k, 160)).filter(Boolean).slice(0, 2),
         con: nhom.length ? nhom.flatMap(n => n.con) : dsSo(m && m.con),
         khac: nhom.length ? [] : (Array.isArray(m && m.khac) ? m.khac : []).map(k => chuoiGon(k, 90)).filter(Boolean).slice(0, 6),
       };
@@ -7502,10 +7556,10 @@ function chuanHoaDocAnhKhac(o) {
 }
 // Các đề mục / mục con SGK (phần chính, không tính Khởi động/Vận dụng) KHÔNG thấy trong giáo án vừa soạn — so theo chữ của tên.
 // KHOA HỌC — CÁCH GHI GV QUY ĐỊNH 13/10/2026: mỗi ĐỀ MỤC LỚN của sách ("1. Âm thanh và nguồn phát âm thanh") là 1 đề mục của mục B;
-// bên trong, mỗi mục dưới biểu tượng BÀN TAY (số vàng) → "HĐ khám phá 1, 2…", mỗi câu dưới DẤU CHẤM HỎI (số xanh) → "HĐ thực hành
+// bên trong, mỗi mục dưới biểu tượng BÀN TAY (số vàng) → "HĐ khám phá 1, 2…", mỗi câu dưới DẤU CHẤM HỎI (số xanh) → "Câu hỏi thực hành
 // 1, 2…", số đánh lại từ 1 trong từng đề mục; khối không đánh số và chỉ có 1 khối cùng loại trong đề mục → "HĐ khám phá" / "HĐ thực
 // hành" (không số). "Em có thể" → vận dụng (mục C). Dùng chung cho khung gợi ý, mẫu vẽ sẵn, kiểm tra đủ, xếp lại và soạn bù.
-const NHAN_KH = { kp: 'HĐ khám phá', th: 'HĐ thực hành' };
+const NHAN_KH = { kp: 'HĐ khám phá', th: 'Câu hỏi thực hành' };
 function dsKhoaHocTheoDeMuc(da) {
   const kq = { dm: [], muc: [], vd: [] };
   if (!da || da.mon !== 'KHAC' || !Array.isArray(da.phan)) return kq;
@@ -7525,13 +7579,15 @@ function dsKhoaHocTheoDeMuc(da) {
       else if ((n.khac || []).length) muc.push({ loai, soIn: 0, ten: n.khac.join('; '), trang: m.trang || 0 });
     });
     if (!(m.nhom || []).length) (m.con || []).forEach(c => muc.push({ loai: 'kp', soIn: c.so, ten: c.ten, trang: c.trang || 0 }));
-    if (muc.length) kq.dm.push({ so: m.so, ten: m.ten, trang: m.trang || 0, muc });
+    if (muc.length) kq.dm.push({ so: m.so, ten: m.ten, trang: m.trang || 0, muc, thongTin: Array.isArray(m.thongTin) ? m.thongTin : [] });
   }));
   kq.dm.forEach((d, di) => {
     ['kp', 'th'].forEach(L => {
       const ds = d.muc.filter(x => x.loai === L);
-      ds.forEach((x, i) => { x.k = i + 1; x.nhan = NHAN_KH[L] + (ds.length === 1 && !x.soIn ? '' : ' ' + (i + 1)); });
+      const theoSach = ds.length && ds.every((x, i) => x.soIn > 0 && (!i || x.soIn > ds[i - 1].soIn));   // số in tăng dần → dùng đúng số sách (GV 02/12/2026)
+      ds.forEach((x, i) => { x.k = theoSach ? x.soIn : i + 1; x.nhan = NHAN_KH[L] + (ds.length === 1 && !x.soIn ? '' : ' ' + x.k); });
     });
+    if (!d.ao && !d.muc.some(x => x.loai === 'th')) d.muc.forEach(x => { x.anTen = true; });   // GV 02/12/2026: đề mục chỉ có bàn tay → không ghi hàng "HĐ khám phá"
     d.muc.forEach(x => { x.dm = di; x.g = kq.muc.length; kq.muc.push(x); });
   });
   return kq;
@@ -7564,23 +7620,23 @@ function mucThieuTheoAnh(html, da) {
     }
     return thieu;
   }
-  // KHOA HỌC (GV báo 13/10/2026: bàn tay in rõ 1, 2, 3 mà chỉ soạn tới 2): giáo án có hàng tên "HĐ khám phá" / "HĐ thực hành" (hoặc
+  // KHOA HỌC (GV báo 13/10/2026: bàn tay in rõ 1, 2, 3 mà chỉ soạn tới 2): giáo án có hàng tên "HĐ khám phá" / "Câu hỏi thực hành" (hoặc
   // kiểu cũ "Hoạt động n" / "Câu hỏi n") thì phải ĐỦ số mục bàn tay và số câu dấu hỏi đọc từ ảnh
   if (da.monGoc === 'Khoa học') {
     const kh = dsKhoaHocTheoDeMuc(da);
-    const can = { kp: kh.muc.filter(x => x.loai === 'kp').length, th: kh.muc.filter(x => x.loai === 'th').length }, co = { kp: 0, th: 0 };
+    const can = { kp: kh.muc.filter(x => x.loai === 'kp' && !x.anTen).length, th: kh.muc.filter(x => x.loai === 'th').length }, co = { kp: 0, th: 0 };
     Array.from(d0.querySelectorAll('tr')).forEach(tr => {
       const o = Array.from(tr.children).filter(c => c.tagName === 'TD');
       const laTen = tr.classList.contains('row-section') || tr.classList.contains('muc-nho') || o.length === 1 || (o.length === 2 && !(o[1].textContent || '').trim());
       if (!laTen || !o.length) return;
       const t = (o[0].textContent || '').replace(/\s+/g, ' ').trim();
-      if (/^(?:\d{1,2}(?:\.\d{1,2})*\s*[.)]?\s*)?(?:(?:HĐ|Hoạt động)\s+thực hành|Câu hỏi\s*\d)/i.test(t)) co.th++;
+      if (/^(?:\d{1,2}(?:\.\d{1,2})*\s*[.)]?\s*)?(?:(?:HĐ|Hoạt động|Câu hỏi)\s+thực hành|Câu hỏi\s*\d)/i.test(t)) co.th++;
       else if (/^(?:\d{1,2}(?:\.\d{1,2})*\s*[.)]?\s*)?(?:(?:HĐ|Hoạt động)\s+khám phá|(?:Hoạt động|HĐ|Thí nghiệm)\s*\d)/i.test(t)) co.kp++;
     });
     const ke = L => kh.dm.map(d => { const x = d.muc.filter(y => y.loai === L); return x.length ? 'đề mục "' + d.ten + '": ' + x.map(y => y.nhan + ' «' + y.ten + '»').join('; ') : ''; }).filter(Boolean).join(' | ');
     if (co.kp + co.th > 0) {
       if (can.kp && co.kp < can.kp) thieu.push('phần BÀN TAY (số màu vàng) có ĐỦ ' + can.kp + ' mục, mỗi mục 1 hàng tên "HĐ khám phá …" nằm trong đúng đề mục lớn chứa nó: ' + ke('kp') + ' — giáo án mới có ' + co.kp);
-      if (can.th && co.th < can.th) thieu.push('phần DẤU CHẤM HỎI (số màu xanh) có ĐỦ ' + can.th + ' câu, mỗi câu 1 hàng tên "HĐ thực hành …" nằm trong đúng đề mục lớn chứa nó ở mục B, KHÔNG để xuống mục C: ' + ke('th') + ' — giáo án mới có ' + co.th);
+      if (can.th && co.th < can.th) thieu.push('phần DẤU CHẤM HỎI (số màu xanh) có ĐỦ ' + can.th + ' câu, mỗi câu 1 hàng tên "Câu hỏi thực hành …" nằm trong đúng đề mục lớn chứa nó ở mục B, KHÔNG để xuống mục C: ' + ke('th') + ' — giáo án mới có ' + co.th);
     }
   }
   da.phan.filter(p => p.ten !== 'Khởi động' && p.ten !== 'Vận dụng' && p.ten !== 'Đánh giá').forEach(p => p.muc.forEach(m => {
@@ -7631,7 +7687,8 @@ Cách điền — "trinhTu" là danh sách ghi LẦN LƯỢT nội dung chính c
 - MỘT biểu tượng áp dụng cho MỌI dòng đánh số đứng sau nó (kể cả có hình, khung chữ xen giữa) cho tới khi gặp biểu tượng khác hoặc đề mục lớn mới; sang biểu tượng mới thì số đánh lại từ 1.
 - ⚠️ LỖI HAY GẶP — SÓT SỐ Ở ĐẦU TRANG SAU: trang trước có bàn tay với "1.", "2."; ĐẦU trang sau là dòng "3. …" (kèm hình, KHÔNG có biểu tượng đứng trước, nội dung có thể viết dạng câu hỏi "…? Vì sao?") rồi mới đến biểu tượng dấu hỏi → dòng "3." đó VẪN LÀ mục thứ 3 của khối BÀN TAY → ghi {"so":3,…,"trang": số trang sau} vào "muc" của khối bàn tay (hoặc 1 khối {"loai":"tay"} mới ngay sau), TUYỆT ĐỐI KHÔNG bỏ, KHÔNG xếp sang khối dấu hỏi. Mỗi khối ghi ĐỦ đến số in CUỐI CÙNG của nó — đếm lại các số màu trong ảnh trước khi trả lời.
 - Bài KHÔNG có dòng đề mục lớn nào (VD bài Ôn tập: chỉ có dấu hỏi rồi các câu 1, 2, 3, 4 kéo sang trang sau) → KHÔNG tự đặt "demuc": ghi các khối như bình thường, mọi câu có số in sẵn (kể cả ở trang sau) ghi vào "muc" của khối đó, đúng số in trong sách; các ý a), b) của một câu là của chính câu đó — ghi CHUNG 1 mục (VD {"so":3,"ten":"a) … b) …"}), TUYỆT ĐỐI KHÔNG tách ý b) thành mục riêng hay mục số tiếp theo.
-- KHÔNG ghi: hoạt động mở đầu (biểu tượng ngọn lửa đỏ, trước đề mục lớn đầu tiên), khung "Cung cấp thông tin", "Em có biết?", "Em đã học", bảng biểu. Khung "Em có thể" ở cuối bài → phần {"nhan":"vận dụng","trinhTu":[{"loai":"demuc","so":1,"ten":"…"}]}.
+- Gặp ĐOẠN THÔNG TIN (đoạn chữ / khung chữ trên nền màu, thường kèm hình) đứng NGAY dưới dòng đề mục lớn, TRƯỚC khối bàn tay / dấu hỏi đầu tiên của đề mục đó → {"loai":"thongtin","ten": tóm tắt ngắn nội dung chính, tối đa 25 từ}.
+- KHÔNG ghi: hoạt động mở đầu (biểu tượng ngọn lửa đỏ, trước đề mục lớn đầu tiên), khung "Cung cấp thông tin" ở chỗ khác, "Em có biết?", "Em đã học", bảng biểu. Khung "Em có thể" ở cuối bài → phần {"nhan":"vận dụng","trinhTu":[{"loai":"demuc","so":1,"ten":"…"}]}.
 - Các ý a), b)… bên trong KHÔNG phải mục riêng — ghi chung vào mục có số của nó.`
       : laKhac ? dau + `{"cacPhan":[{"nhan":"","muc":[{"so":1,"ten":"Vật phát sáng và vật được chiếu sáng","con":[],"khac":["Quan sát hình 1, 2, cho biết vật nào phát sáng, vật nào được chiếu sáng"]},{"so":2,"ten":"Sự truyền ánh sáng","con":[{"so":1,"ten":"Kiểm tra điều kiện để mắt nhìn thấy một vật"},{"so":2,"ten":"Kiểm tra ánh sáng truyền thẳng trong không khí"}],"khac":["Quan sát hình 5 và trả lời câu hỏi"]}]},{"nhan":"luyện tập","muc":[{"so":1,"ten":"Em đồng tình hay không đồng tình","con":[],"khac":[]}]},{"nhan":"vận dụng","muc":[{"so":1,"ten":"Sưu tầm tranh ảnh về quê hương em","con":[],"khac":[]}]}]}
 Cách điền:
@@ -7772,20 +7829,21 @@ function taoKhungTuAnh(da) {
     // động 1, 2…") và "2. Luyện tập" (mọi câu hỏi dưới dấu chấm hỏi: "Câu hỏi 1, 2…"), đánh số liền cả tiết; tên đề mục lớn của sách
     // không ghi thành hàng riêng. Chỉ là GỢI Ý + danh sách kiểm tra đủ — trang khác dạng thì AI sắp xếp linh hoạt (GV 12/10/2026).
     if (ttMuc && laKHmon) {
-      // KHOA HỌC (GV quy định 13/10/2026): mỗi đề mục lớn → đề mục của mục B; bàn tay → "HĐ khám phá n", dấu hỏi → "HĐ thực hành n"
+      // KHOA HỌC (GV quy định 13/10/2026): mỗi đề mục lớn → đề mục của mục B; bàn tay → "HĐ khám phá n", dấu hỏi → "Câu hỏi thực hành n"
       const kh = dsKhoaHocTheoDeMuc(da);
       if (kh.muc.length) {
         const that = kh.dm.filter(x => !x.ao);
-        const nKP = kh.muc.filter(x => x.loai === 'kp').length, nTH = kh.muc.length - nKP;
+        const nKP = kh.muc.filter(x => x.loai === 'kp').length, nTH = kh.muc.length - nKP, nKPten = kh.muc.filter(x => x.loai === 'kp' && !x.anTen).length;
         const dongKH = [L(!that.length && !nKP ? 'B. Luyện tập' : 'B. Hình thành kiến thức')];
         kh.dm.forEach(dm => {
-          if (!dm.ao) dongKH.push(H((that.length >= 2 ? (that.indexOf(dm) + 1) + '. ' : '') + dm.ten));
-          dm.muc.forEach(x => dongKH.push(H(x.nhan) + `   [${x.loai === 'th' ? 'dấu hỏi' : 'bàn tay'} trong sách${x.trang ? ' (trang ' + x.trang + ')' : ''}: «${x.ten}» — ${x.loai === 'th' ? 'hàng mời HS đọc câu hỏi rồi hỏi – đáp' : 'ĐỦ các hàng tương tác GV↔HS'}]`));
+          if (!dm.ao) dongKH.push(H((dm.so > 0 ? dm.so + '. ' : that.length >= 2 ? (that.indexOf(dm) + 1) + '. ' : '') + dm.ten));
+          if (!dm.ao && (dm.thongTin || []).length) dongKH.push(`   [đoạn thông tin ngay dưới đề mục: «${dm.thongTin.join('; ')}» — khám phá kiến thức mới: các hàng tương tác (đọc thông tin, quan sát hình, hỏi – đáp, chốt) TRƯỚC hàng tên đầu tiên, KHÔNG có hàng tên]`);
+          dm.muc.forEach(x => dongKH.push(x.anTen ? `   [bàn tay trong sách${x.trang ? ' (trang ' + x.trang + ')' : ''}: «${x.ten}» — đề mục này KHÔNG có câu hỏi dấu hỏi → KHÔNG ghi hàng tên "HĐ khám phá": ngay trong đề mục, GV yêu cầu HS (đọc thông tin nếu có ở trên) rồi thực hiện yêu cầu, ĐỦ các hàng tương tác GV↔HS]` : H(x.nhan) + `   [${x.loai === 'th' ? 'dấu hỏi' : 'bàn tay'} trong sách${x.trang ? ' (trang ' + x.trang + ')' : ''}: «${x.ten}» — ${x.loai === 'th' ? 'hàng mời HS đọc câu hỏi rồi hỏi – đáp' : 'ĐỦ các hàng tương tác GV↔HS'}]`));
         });
         dongKH.push(L('C. Vận dụng, trải nghiệm'));
         vanDung.flatMap(p => p.muc).forEach(m => dongKH.push(`   [vận dụng ("Em có thể"): «${m.ten}» — CHỈ các hàng tương tác vận dụng, liên hệ thực tế; KHÔNG có hàng tên]`));
-        const dauKH = DAU_TT + `→ CÁCH GHI MÔN KHOA HỌC (GV quy định): mỗi ĐỀ MỤC LỚN của sách là 1 đề mục của mục B${that.length >= 2 ? ' ("1. …", "2. …")' : ''}; bên trong, mỗi mục dưới BÀN TAY → 1 hàng tên "HĐ khám phá n", mỗi câu dưới DẤU CHẤM HỎI → 1 hàng tên "HĐ thực hành n" (đánh lại từ 1 trong từng đề mục; khối không có số → không ghi số), hàng tên gộp 2 cột như "Bài 1" của Toán, ngay dưới là ĐỦ các hàng tương tác. ĐẾM ĐỦ — tiết này: ${nKP} "HĐ khám phá", ${nTH} "HĐ thực hành"; câu hỏi KHÔNG để xuống mục C; KHÔNG chia "1. Hoạt động" / "2. Luyện tập", KHÔNG ghi "Hoạt động 1" / "Câu hỏi 1", KHÔNG "2.1.":\n${khoiDong.length ? 'Phần "Khởi động" in đầu bài → soạn trong "1. Khởi động" của mục A.\n' : ''}${dongKH.join('\n')}\n`;
-        const cuoiKH = `⚠️⚠️ KIỂM TRA CUỐI CÙNG — ĐỐI CHIẾU ẢNH SGK: giáo án có ĐỦ ${that.length ? that.length + ' đề mục lớn, ' : ''}${nKP} "HĐ khám phá" và ${nTH} "HĐ thực hành" của sách, mỗi mục nằm trong đúng đề mục lớn chứa nó, đúng thứ tự, đủ các hàng tương tác. Thiếu → viết bổ sung trước khi trả lời.\n`;
+        const dauKH = DAU_TT + `→ CÁCH GHI MÔN KHOA HỌC (GV quy định): mỗi ĐỀ MỤC LỚN của sách là 1 đề mục của mục B, ghi ĐÚNG SỐ đề mục in trong sách (tiết sau bắt đầu từ đề mục 2, 3… thì ghi đúng số đó, KHÔNG đánh lại thành "1."); bên trong, mỗi mục dưới BÀN TAY → 1 hàng tên "HĐ khám phá n", mỗi câu dưới DẤU CHẤM HỎI → 1 hàng tên "Câu hỏi thực hành n" (n đúng số in trong sách; khối không có số → không ghi số); đoạn thông tin ngay dưới đề mục (nếu có) soạn trước hàng tên đầu tiên, hàng tên gộp 2 cột như "Bài 1" của Toán, ngay dưới là ĐỦ các hàng tương tác. ĐẾM ĐỦ — tiết này: ${nKPten} "HĐ khám phá"${nKP > nKPten ? ' (+ ' + (nKP - nKPten) + ' mục bàn tay KHÔNG có hàng tên)' : ''}, ${nTH} "Câu hỏi thực hành"; câu hỏi KHÔNG để xuống mục C; KHÔNG chia "1. Hoạt động" / "2. Luyện tập", KHÔNG ghi "Hoạt động 1" / "Câu hỏi 1", KHÔNG "2.1.":\n${khoiDong.length ? 'Phần "Khởi động" in đầu bài → soạn trong "1. Khởi động" của mục A.\n' : ''}${dongKH.join('\n')}\n`;
+        const cuoiKH = `⚠️⚠️ KIỂM TRA CUỐI CÙNG — ĐỐI CHIẾU ẢNH SGK: giáo án có ĐỦ ${that.length ? that.length + ' đề mục lớn, ' : ''}${nKPten} "HĐ khám phá"${nKP > nKPten ? ' (+ ' + (nKP - nKPten) + ' mục bàn tay không hàng tên)' : ''} và ${nTH} "Câu hỏi thực hành" của sách, mỗi mục nằm trong đúng đề mục lớn chứa nó, đúng thứ tự, đủ các hàng tương tác. Thiếu → viết bổ sung trước khi trả lời.\n`;
         return { dau: dauKH, cuoi: cuoiKH };
       }
     }
@@ -8747,7 +8805,7 @@ const MON_SO_MUC_SGK = ['Đạo đức', 'TNXH', 'Khoa học', 'Lịch sử và 
 // 08/10/2026: thêm HĐTN (3 loại tiết Chào cờ / theo chủ đề / Sinh hoạt lớp — mỗi tiết chỉ lấy đúng khối của mình) và GDĐP.
 function kyHieuSGK(mon, lopSo) {
   const m = String(mon || '').replace(/\*$/, '');
-  if (m === 'Khoa học') return 'hình BIA/MỤC TIÊU = Yêu cầu cần đạt (đưa vào mục I, KHÔNG phải hoạt động); biểu tượng NGỌN LỬA ĐỎ = Hoạt động mở đầu (→ "1. Khởi động" của mục A); dòng chữ trên nền màu "Cung cấp thông tin" = kiến thức GV cung cấp/HS đọc (không phải hoạt động riêng); BÀN TAY = Hoạt động thực hành, thí nghiệm, quan sát tìm hiểu; DẤU CHẤM HỎI = Hoạt động trả lời câu hỏi, thảo luận, vận dụng (GV quy định 13/10/2026 — trong mỗi ĐỀ MỤC LỚN của sách: mỗi mục bàn tay → 1 hàng tên "HĐ khám phá 1", "HĐ khám phá 2"…; mỗi câu dấu hỏi → 1 hàng tên "HĐ thực hành 1", "HĐ thực hành 2"…; đánh lại từ 1 trong từng đề mục; khối không đánh số → "HĐ khám phá" / "HĐ thực hành" không số; ý/câu hỏi gạch đầu dòng là nội dung trao đổi của mục đang soạn); khung "Em có biết?" = thông tin bổ sung, mở rộng (GV giới thiệu thêm, không thành mục riêng); khung "Em đã học" = tổng hợp kiến thức, kĩ năng cơ bản của bài (dùng để GV chốt kiến thức); khung "Em có thể" = yêu cầu vận dụng kiến thức giải quyết tình huống thực tiễn (→ mục C. Vận dụng, trải nghiệm)';
+  if (m === 'Khoa học') return 'hình BIA/MỤC TIÊU = Yêu cầu cần đạt (đưa vào mục I, KHÔNG phải hoạt động); biểu tượng NGỌN LỬA ĐỎ = Hoạt động mở đầu (→ "1. Khởi động" của mục A); dòng chữ trên nền màu "Cung cấp thông tin" = kiến thức GV cung cấp/HS đọc (không phải hoạt động riêng); BÀN TAY = Hoạt động thực hành, thí nghiệm, quan sát tìm hiểu; DẤU CHẤM HỎI = Hoạt động trả lời câu hỏi, thảo luận, vận dụng (GV quy định 13/10/2026 — trong mỗi ĐỀ MỤC LỚN của sách: mỗi mục bàn tay → 1 hàng tên "HĐ khám phá 1", "HĐ khám phá 2"…; mỗi câu dấu hỏi → 1 hàng tên "Câu hỏi thực hành 1", "Câu hỏi thực hành 2"…; đánh lại từ 1 trong từng đề mục; khối không đánh số → "HĐ khám phá" / "Câu hỏi thực hành" không số; ý/câu hỏi gạch đầu dòng là nội dung trao đổi của mục đang soạn); khung "Em có biết?" = thông tin bổ sung, mở rộng (GV giới thiệu thêm, không thành mục riêng); khung "Em đã học" = tổng hợp kiến thức, kĩ năng cơ bản của bài (dùng để GV chốt kiến thức); khung "Em có thể" = yêu cầu vận dụng kiến thức giải quyết tình huống thực tiễn (→ mục C. Vận dụng, trải nghiệm)';
   if (m === 'Lịch sử và Địa lí') return 'khung "Mục tiêu bài học" = yêu cầu cần đạt (đưa vào mục I, KHÔNG phải hoạt động); nhãn KHỞI ĐỘNG → mục A; nhãn KHÁM PHÁ → đề mục trong mục B (các mục đánh số bên trong là mục nhỏ); khung "Em có biết?" = thông tin hỗ trợ, bổ sung (GV giới thiệu, không thành mục riêng); nhãn LUYỆN TẬP → đề mục trong mục B; nhãn VẬN DỤNG → mục C';
   if (m === 'Đạo đức') return 'nhãn KHỞI ĐỘNG (mở đầu, tạo hứng thú) → mục A; nhãn KHÁM PHÁ (hình thành tri thức, kĩ năng mới qua các câu hỏi: Cần làm gì? Vì sao phải làm thế? Làm như thế nào?) → đề mục trong mục B; nhãn LUYỆN TẬP (nhận xét, phân biệt, lựa chọn hành vi đúng/sai, xử lí tình huống) → đề mục trong mục B; nhãn VẬN DỤNG → mục C';
   if (m === 'TNXH') return 'biểu tượng ĐỒNG HỒ = Hoạt động mở đầu → mục A; biểu tượng KÍNH LÚP = Hoạt động khám phá → đề mục trong mục B; biểu tượng BÁNH RĂNG = Hoạt động thực hành → đề mục trong mục B; biểu tượng MÀN HÌNH = Hoạt động vận dụng → mục C; khung "Em có biết" = thông tin bổ sung, mở rộng (không thành mục riêng); hình ÔNG MẶT TRỜI = dẫn dắt, nhắc nhở, tổng kết (dùng để GV chốt, không thành mục riêng); trang "Tự đánh giá" cuối chủ đề = hoạt động tự đánh giá của HS';
@@ -8799,8 +8857,8 @@ const nhanMucTrong = (loai, so) => (loai === 'câu hỏi' ? 'Câu hỏi ' : loai
 // hàng đề mục là tên CẤP 2 (từng hoạt động / câu hỏi / bài): thuần nhãn "Hoạt động 2 (trang 37)", "Câu hỏi 1", "Bài 3" (kể cả bị gắn
 // số đề mục "4. Câu hỏi 1") → luôn là cấp 2; có tên ("Hoạt động 1: Tìm hiểu…") hoặc tiểu mục chữ ("a) Địa hình") → cấp 2 khi đã có
 // đề mục cha đứng trước
-const NHAN_CAP2_THUAN = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:HĐ\s+(?:khám phá|thực hành)(?:\s*\d{1,2}(?!\d))?|Hoạt động\s+(?:khám phá|thực hành)\s*\d{1,2}(?!\d)|(?:Hoạt động|HĐ|Thí nghiệm|Câu hỏi|Câu|Bài tập|Bài)\s*\d{1,2}(?!\d))\s*(?:\([^)]*\))?\s*[.:]?\s*$/i;
-const NHAN_CAP2_TEN = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:HĐ\s+(?:khám phá|thực hành)|Hoạt động\s+(?:khám phá|thực hành)\s*\d{1,2}(?!\d)|(?:Hoạt động|HĐ|Thí nghiệm|Câu hỏi|Bài tập|Bài)\s*\d{1,2}(?!\d))/i;   // Khoa học: "HĐ khám phá 1", "HĐ thực hành" (GV 13/10/2026)
+const NHAN_CAP2_THUAN = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:HĐ\s+(?:khám phá|thực hành)(?:\s*\d{1,2}(?!\d))?|Câu hỏi\s+thực hành(?:\s*\d{1,2}(?!\d))?|Hoạt động\s+(?:khám phá|thực hành)\s*\d{1,2}(?!\d)|(?:Hoạt động|HĐ|Thí nghiệm|Câu hỏi|Câu|Bài tập|Bài)\s*\d{1,2}(?!\d))\s*(?:\([^)]*\))?\s*[.:]?\s*$/i;
+const NHAN_CAP2_TEN = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:HĐ\s+(?:khám phá|thực hành)|Câu hỏi\s+thực hành|Hoạt động\s+(?:khám phá|thực hành)\s*\d{1,2}(?!\d)|(?:Hoạt động|HĐ|Thí nghiệm|Câu hỏi|Bài tập|Bài)\s*\d{1,2}(?!\d))/i;   // Khoa học: "HĐ khám phá 1", "Câu hỏi thực hành" (GV 13/10/2026)
 const laTieuMucChuTen = t => { const m = String(t || '').match(/^\s*(?:\d{1,2}\s*[.)]\s*)?[a-hđ]\s*\)\s*(.+)$/i); return !!m && laTenNganMuc(m[1].replace(/\s*\(\s*trang[^)]*\)\s*$/i, '')); };
 // TÊN TIỂU MỤC NGẮN của sách (VD "Địa hình", "Khí hậu", "Đất và sinh vật" sau "a)", "b)"…) — cụm danh từ ngắn, KHÔNG phải câu
 // hỏi / yêu cầu ("Đọc thông tin…", "Quan sát hình…", "Vì sao…?")
@@ -9312,6 +9370,7 @@ function fixDeMucMucB(html, mon) {
       conB.forEach((i, k) => {
         const g = boSo(info[i].ten);
         if (tcKhongSo && /^Trò\s*chơi\b/i.test(g)) { datTen(info[i], g); return; }
+        if (mon === 'Khoa học' && /^\s*\d{1,2}\s*[.)]\s*\S/.test(info[i].ten || '')) return;   // GV 02/12/2026: Khoa học giữ đúng số đề mục của sách (tiết 2-3 bắt đầu từ mục 2, 3…)
         datTen(info[i], (luonDanhSo || conB.length >= 2) ? ((k + 1) + '. ' + g) : g);
       });
       // ── Tiếng Việt, Đạo đức, TNXH, Khoa học, LS&ĐL (GV quy định 05/10/2026) ──
@@ -10464,7 +10523,7 @@ function fixMucNhoVaoTuongTac(html, mon, lop, da) {
 }
 
 // KHOA HỌC — ĐỦ, ĐÚNG TÊN, ĐÚNG SỐ, ĐÚNG CHỖ các mục bàn tay / dấu hỏi (GV quy định 13/10/2026): mỗi đề mục lớn của sách là 1 đề mục
-// của mục B; trong đó bàn tay → "HĐ khám phá 1, 2…", dấu hỏi → "HĐ thực hành 1, 2…" (đánh lại từ 1 trong từng đề mục; khối không số
+// của mục B; trong đó bàn tay → "HĐ khám phá 1, 2…", dấu hỏi → "Câu hỏi thực hành 1, 2…" (đánh lại từ 1 trong từng đề mục; khối không số
 // và chỉ 1 khối cùng loại → không ghi số). Làm theo DANH SÁCH ĐỌC TỪ ẢNH SGK (dsKhoaHocTheoDeMuc), không tin nhãn AI tự đặt:
 //   (1) mỗi khối "hàng tên + các hàng bên dưới" (cả khối AI để ở mục C) được so NỘI DUNG với từng mục của sách (cặp từ liền nhau;
 //       hàng "GV mời HS đọc yêu cầu HĐ khám phá 2 / câu hỏi 2"; nhãn, đề mục, phần trùng chỉ cộng thêm điểm) → khớp chắc chắn thì
@@ -10473,7 +10532,7 @@ function fixMucNhoVaoTuongTac(html, mon, lop, da) {
 //       → tách ra thành khối riêng; khối không khớp → nhận mục còn trống theo vị trí; khối thừa → đánh số tiếp sau;
 //   (3) đặt tên đúng nhãn; khối ở mục C mà là mục bàn tay / dấu hỏi của sách → về mục B; bỏ hàng phần kiểu cũ ("1. Hoạt động",
 //       "2. Luyện tập", "Thực hành, thí nghiệm"…); mỗi khối về đúng đề mục lớn chứa nó, xếp theo thứ tự sách, đề mục đánh số lại.
-// Không có ảnh SGK đọc được: đổi nhãn kiểu cũ sang "HĐ khám phá" / "HĐ thực hành", đánh số lại từ 1 trong từng đề mục; khối bàn tay
+// Không có ảnh SGK đọc được: đổi nhãn kiểu cũ sang "HĐ khám phá" / "Câu hỏi thực hành", đánh số lại từ 1 trong từng đề mục; khối bàn tay
 // mà mọi khối đều nhắc "hình n" khác nhau, đang lộn thứ tự → xếp theo số hình. Có đề mục lạ (không phải đề mục của sách) → chỉ đặt
 // lại tên, không xếp chỗ. Trả về { doi, thieu } — thieu: các mục của sách vẫn KHÔNG có trong giáo án (để soạn bù).
 function xepKhoaHoc(bang, da) {
@@ -10484,7 +10543,7 @@ function xepKhoaHoc(bang, da) {
   const oCua = tr => Array.from(tr.children).filter(c => c.tagName === 'TD' || c.tagName === 'TH');
   const laTieuDe = tr => tr.classList.contains('row-section') || oCua(tr).length === 1;
   const LETTER = /^\s*[A-ZĐ]\s*\.\s/;
-  const NHAN_MOI = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:HĐ|Hoạt động)\s+(khám phá|thực hành)(?:\s*(\d{1,2})(?!\d))?/i;
+  const NHAN_MOI = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:HĐ|Hoạt động|Câu hỏi)\s+(khám phá|thực hành)(?:\s*(\d{1,2})(?!\d))?/i;
   const NHAN_CU = /^\s*(?:\d{1,2}\s*[.)]\s*)?(Hoạt động|HĐ|Thí nghiệm|Câu hỏi|Câu)\s*(\d{1,2})(?!\d)/i;
   const MUC_NHO = /^\s*\d{1,2}(?:\s*\.\s*\d{1,2})*\s*[.)]?\s+\S/;   // hàng mục nhỏ kiểu cũ "3.1. …" / "1. …" (in đậm nghiêng, ô HS trống)
   const TRANG = /\(\s*trang\s*(\d{1,3})/i;
@@ -10505,7 +10564,7 @@ function xepKhoaHoc(bang, da) {
   };
   const sauHaiCham = t => { const i = String(t).indexOf(':'); const s = i >= 0 ? t.slice(i + 1) : ''; return tuG(s).length >= 4 ? s : ''; };
   // hàng "GV mời HS đọc yêu cầu HĐ khám phá 2 …" / "… đọc câu hỏi 2 …" (đúng hàng mẫu vẽ sẵn) → mở đầu mục đó (\b của JS không dùng được trước chữ có dấu)
-  const DAU_MUC = /^[-–]?\s*GV\s(?:[^.:]{0,40}?\s)?đọc\s+(?:to\s+)?(?:yêu cầu\s+)?(?:(?:HĐ|hoạt động)\s+(khám phá|thực hành)(?:\s*(\d{1,2})(?!\d))?|(hoạt động|thí nghiệm|câu hỏi)\s+(\d{1,2})(?!\d))/i;
+  const DAU_MUC = /^[-–]?\s*GV\s(?:[^.:]{0,40}?\s)?đọc\s+(?:(?:và|,)\s*(?:thực hiện|trả lời)\s+)?(?:to\s+)?(?:yêu cầu\s+)?(?:(?:HĐ|hoạt động|câu hỏi)\s+(khám phá|thực hành)(?:\s*(\d{1,2})(?!\d))?|(hoạt động|thí nghiệm|câu hỏi)\s+(\d{1,2})(?!\d))/i;
   const dauMuc = tr => {
     const o = oCua(tr); if (o.length !== 2) return null;
     const m = chu(o[0]).match(DAU_MUC); if (!m) return null;
@@ -10614,6 +10673,11 @@ function xepKhoaHoc(bang, da) {
     return tr;
   };
   const loaiDoan = b => b.nhan.loai || b.phan || (/\?/.test(chu(b.tr)) ? 'th' : 'kp');
+  // bỏ hàng tên "HĐ khám phá" (đề mục chỉ có bàn tay) → lời GV nhắc "HĐ khám phá 1" trong các hàng bên dưới đổi thành "yêu cầu 1"
+  const doiChuHDKP = ds => (ds || []).slice(0, 3).forEach(tr => {
+    const w = document.createTreeWalker(tr, NodeFilter.SHOW_TEXT, null); let n;
+    while ((n = w.nextNode())) if (/(?:HĐ|hoạt động)\s+khám phá/i.test(n.nodeValue || '')) { n.nodeValue = n.nodeValue.replace(/(?:HĐ|hoạt động)\s+khám phá(?=\s*\d|[^\p{L}]|$)/giu, 'yêu cầu'); kq.doi = true; }
+  });
   const conKhac = doan.some(x => x.kieu === 'khac');
   if (coAnh) {
     const vd = kh.vd.map(x => ({ loai: 'vd', ten: x.ten }));
@@ -10656,7 +10720,7 @@ function xepKhoaHoc(bang, da) {
     // (2) mục sách chưa có khối: nội dung nằm giữa khối khác / dưới tên đề mục chưa có hàng tên → tách thành khối riêng
     const coKhoi = u => khoi().some(b => b.u === u);
     kh.muc.forEach(u => {
-      if (coKhoi(u)) return;
+      if (coKhoi(u) || u.anTen) return;   // mục không hàng tên (đề mục chỉ có bàn tay) → không tách, không chèn hàng tên
       let tot = null;
       const nguon = [{ ds: dau, dm: -1 }, ...doan.filter(x => x.kieu !== 'bo').map(x => ({ ds: x.hang, b: x.kieu === 'khoi' ? x : null, dm: x.kieu === 'demuc' ? x.di : x.kieu === 'khoi' ? (x.u ? x.u.dm : x.dmDoc) : -1, doanX: x }))];
       nguon.forEach(n => n.ds.forEach((tr, j) => {
@@ -10689,10 +10753,11 @@ function xepKhoaHoc(bang, da) {
       if (chon) { b.u = chon; truocG = chon.g; }
       else { b.thua = L; b.dmThua = dmB >= 0 ? dmB : (kh.muc.find(u => u.g === truocG) || kh.muc[kh.muc.length - 1]).dm; }
     });
-    kq.thieu = kh.muc.filter(u => !coKhoi(u)).map(u => ({ loai: u.loai, k: u.k, nhan: u.nhan, ten: u.ten, trang: u.trang, dm: u.dm, tenDM: (kh.dm[u.dm] || {}).ten || '' }));
+    kq.thieu = kh.muc.filter(u => !coKhoi(u) && !u.anTen).map(u => ({ loai: u.loai, k: u.k, nhan: u.nhan, ten: u.ten, trang: u.trang, dm: u.dm, tenDM: (kh.dm[u.dm] || {}).ten || '' }));
     // (3) đặt tên
     const demThua = {};
     doan.filter(x => x.kieu === 'khoi' && !x.vd).forEach(b => {
+      if (b.u && b.u.anTen) { xoa(b.tr); b.boTen = true; doiChuHDKP(b.hang); return; }   // AI vẫn ghi "HĐ khám phá" ở đề mục chỉ có bàn tay → bỏ hàng tên, giữ nội dung
       if (b.u) return datTen(b, b.u.nhan);
       const key = b.dmThua + b.thua;
       demThua[key] = (demThua[key] || kh.dm[b.dmThua].muc.filter(u => u.loai === b.thua).length) + 1;
@@ -10702,7 +10767,7 @@ function xepKhoaHoc(bang, da) {
     if (conKhac) {
       doan.filter(x => x.kieu === 'khoi' && khoiC.includes(x) && x.vung === 'B').forEach(b => {
         const cha = hang[iB].parentNode, moc = hangC && hangC.parentNode === cha ? hangC : null;
-        [b.tr, ...b.hang].forEach(x => cha.insertBefore(x, moc));
+        [...(b.boTen ? [] : [b.tr]), ...b.hang].forEach(x => cha.insertBefore(x, moc));
       });
       return kq;
     }
@@ -10713,13 +10778,13 @@ function xepKhoaHoc(bang, da) {
       const dms = doan.filter(x => x.kieu === 'demuc' && x.di === di);
       if (!ds.length && !dms.length) return;
       if (!d.ao) {
-        const ten = (soThat.length >= 2 ? (soThat.indexOf(d) + 1) + '. ' : '') + (dms.length ? boSoDau(chu(dms[0].tr)) : d.ten);
+        const ten = (d.so > 0 ? d.so + '. ' : soThat.length >= 2 ? (soThat.indexOf(d) + 1) + '. ' : '') + (dms.length ? boSoDau(chu(dms[0].tr)) : d.ten);
         let trTen = dms.length ? dms[0].tr : taoHangTen(ten);
         if (dms.length && chu(trTen) !== ten) { const moiTr = taoHangTen(ten); trTen.parentNode && trTen.parentNode.replaceChild(moiTr, trTen); dms[0].tr = moiTr; trTen = moiTr; kq.doi = true; }
         thuTuMoi.push(trTen);
       }
       dms.forEach((x, i) => { if (i > 0) xoa(x.tr); thuTuMoi.push(...x.hang); });
-      ds.map((b, i) => ({ b, i })).sort((a, c) => ((a.b.u ? a.b.u.g : 1e6) - (c.b.u ? c.b.u.g : 1e6)) || (a.i - c.i)).forEach(o => thuTuMoi.push(o.b.tr, ...o.b.hang));
+      ds.map((b, i) => ({ b, i })).sort((a, c) => ((a.b.u ? a.b.u.g : 1e6) - (c.b.u ? c.b.u.g : 1e6)) || (a.i - c.i)).forEach(o => thuTuMoi.push(...(o.b.boTen ? [] : [o.b.tr]), ...o.b.hang));
     });
     // khối vận dụng ("Em có thể") AI để trong mục B → giữ ở cuối mục B
     doan.filter(x => x.kieu === 'khoi' && x.vd && x.vung === 'B').forEach(b => thuTuMoi.push(b.tr, ...b.hang));
@@ -10750,6 +10815,7 @@ function xepKhoaHoc(bang, da) {
         kq.doi = true;
       }
     }
+    if (L === 'kp' && ds[0].dmDoc !== -1 && !khoi().some(x => x.dmDoc === ds[0].dmDoc && loaiDoan(x) === 'th')) { thuTu.forEach(b => { xoa(b.tr); doiChuHDKP(b.hang); }); return; }   // GV 02/12/2026
     thuTu.forEach((b, i) => datTen(b, NHAN_KH[L] + (thuTu.length === 1 ? '' : ' ' + (i + 1))));
   });
   // đã bỏ hàng phần kiểu cũ → đánh số lại các đề mục còn lại của mục B
@@ -10813,12 +10879,12 @@ async function soanBuKhoaHoc(html, d) {
     const tr0 = u => u.trang ? ' (trang ' + u.trang + ')' : '';
     const mau = u => u.loai === 'th'
       ? `<tr class="row-section"><td colspan="2"><strong>${u.nhan}</strong></td></tr>
-<tr><td>- GV mời HS đọc câu hỏi${tr0(u)}.</td><td>- HS đọc câu hỏi.</td></tr>
+<tr><td>- GV yêu cầu HS đọc và trả lời ${u.nhan}${tr0(u)}.</td><td>- HS đọc câu hỏi.</td></tr>
 <tr><td>- GV hỏi: [câu hỏi gợi mở cụ thể; hình thức cá nhân / nhóm đôi]</td><td>- HS [suy nghĩ / trao đổi nhóm đôi], tìm câu trả lời.</td></tr>
 <tr><td>- GV mời HS trả lời.</td><td>- HS trả lời: [câu trả lời ĐẦY ĐỦ, CỤ THỂ]; các bạn khác nhận xét, bổ sung.</td></tr>
 <tr><td>- GV nhận xét, chốt: [ý đúng]</td><td>- HS lắng nghe, ghi nhớ.</td></tr>`
       : `<tr class="row-section"><td colspan="2"><strong>${u.nhan}</strong></td></tr>
-<tr><td>- GV mời HS đọc yêu cầu ${u.nhan}${tr0(u)}.</td><td>- HS đọc yêu cầu.</td></tr>
+<tr><td>- GV yêu cầu HS đọc và thực hiện ${u.nhan}${tr0(u)}.</td><td>- HS đọc yêu cầu.</td></tr>
 <tr><td>- GV tổ chức cho HS [hình thức cụ thể: làm thí nghiệm / quan sát hình / thảo luận nhóm] để [nhiệm vụ đúng như sách]</td><td>- HS [thực hiện cụ thể]</td></tr>
 <tr><td>- GV mời [HS / đại diện nhóm] trình bày kết quả.</td><td>- [HS / Đại diện nhóm] trình bày: [kết quả ĐẦY ĐỦ, CỤ THỂ]; các bạn khác nhận xét, bổ sung.</td></tr>
 <tr><td>- GV nhận xét, chốt: [kiến thức rút ra]</td><td>- HS lắng nghe, ghi nhớ.</td></tr>`;
@@ -10833,7 +10899,7 @@ CHỈ trả về các hàng <tr> nói trên (không <table>, không chữ nào k
     const t = document.createElement('div');
     t.innerHTML = '<table><tbody>' + tra.replace(/<\/?(?:table|tbody|thead)[^>]*>/gi, '') + '</tbody></table>';
     const chu = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
-    const NHAN = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:(?:HĐ|Hoạt động)\s+(?:khám phá|thực hành)(?:\s*\d{1,2})?|(?:Hoạt động|HĐ|Câu hỏi|Câu)\s*\d{1,2})(?!\d)/i;
+    const NHAN = /^\s*(?:\d{1,2}\s*[.)]\s*)?(?:(?:HĐ|Hoạt động|Câu hỏi)\s+(?:khám phá|thực hành)(?:\s*\d{1,2})?|(?:Hoạt động|HĐ|Câu hỏi|Câu)\s*\d{1,2})(?!\d)/i;
     const khoi = [];
     Array.from(t.querySelectorAll('tr')).forEach(tr => {
       const o = Array.from(tr.children).filter(c => c.tagName === 'TD');
